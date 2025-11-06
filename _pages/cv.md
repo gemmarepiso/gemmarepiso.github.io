@@ -15,10 +15,11 @@ Education
 * Ph.D. Hispanic Linguistics, University of California, Los Angeles, 2022
 * M.A. Applied Linguistics and Second Language Acquisition, Universitat de Barcelona, 2015
 * B.A. Translation and Interpretation, Universitat Autònoma de Barcelona, 2012
-  
+
 
 Professional appointments
 ======
+<!-- vvv To be changed vvv -->
 * Assistant Professor, Linguistics and Languages Department, McMaster University, 2022
 * Lecturer, Spanish and Portuguese, University of California, Los Angeles, 2015 - 2018
 
@@ -27,7 +28,7 @@ Publications
   <ul>{% for post in site.publications %}
     {% include archive-single-cv.html %}
   {% endfor %}</ul>
-  
+
 Invited Talks
 ======
 
@@ -62,19 +63,19 @@ Posters
 ======
 
 * Katsuda, Hironori, Gemma Repiso-Puigdelliura, Kie Zuraw. (June, 2022). He’s got abejas: applying tapping in English-Spanish code-mixed sentences. LabPhon 18.
-* Repiso-Puigdelliura, Gemma. (June, 2021). Child Production of Spanish Derived Onsets. International Child Phonology Conference, University of Lethbridge, Online/Canada. 
-* Repiso-Puigdelliura, Gemma. (January, 2021). Lexically-Conditioned Child Acquisition of English Empty Onset Repairs. LSA 2021 Virtual Annual Meeting, Online/USA. 
-* Kim, Ji Young, Matthew Faytak, Gemma Repiso-Puigdelliura, and Erin Mauffray. (December, 2020). Articulation of non-normative Variants of L1 and L2 Spanish Trill /r/. Acoustics Virtually Everywhere 179th Meeting The Acoustical Society of America, Online/USA. 
-* Mauffray, Erin, Matthew Faytak, Ji Young Kim, and Gemma Repiso-Puigdelliura. (December, 2020). Lateral Articulation of the Spanish Trill /r/. Acoustics Virtually Everywhere 179th Meeting The Acoustical Society of America, Online/USA. 
+* Repiso-Puigdelliura, Gemma. (June, 2021). Child Production of Spanish Derived Onsets. International Child Phonology Conference, University of Lethbridge, Online/Canada.
+* Repiso-Puigdelliura, Gemma. (January, 2021). Lexically-Conditioned Child Acquisition of English Empty Onset Repairs. LSA 2021 Virtual Annual Meeting, Online/USA.
+* Kim, Ji Young, Matthew Faytak, Gemma Repiso-Puigdelliura, and Erin Mauffray. (December, 2020). Articulation of non-normative Variants of L1 and L2 Spanish Trill /r/. Acoustics Virtually Everywhere 179th Meeting The Acoustical Society of America, Online/USA.
+* Mauffray, Erin, Matthew Faytak, Ji Young Kim, and Gemma Repiso-Puigdelliura. (December, 2020). Lateral Articulation of the Spanish Trill /r/. Acoustics Virtually Everywhere 179th Meeting The Acoustical Society of America, Online/USA.
  * Repiso-Puigdelliura Gemma. (December 2020). Repairing Onsetless Syllables during Late Childhood.Acoustics Virtually Everywhere, USA.
 * Repiso-Puigdelliura, Gemma. (November, 2020). Repairing Onsetless Syllables during Late Childhood. 45th Boston University Conference on Language Development, Online/ Boston, USA.
 * Kim, Ji Young, and Gemma Repiso-Puigdelliura. (November, 2017). Can you Roll your Rhotics?
 New Ways of Analyzing Variation 46, Madison, USA.
 
-  
+
 Teaching
 ======
   <ul>{% for post in site.teaching %}
     {% include archive-single-cv.html %}
   {% endfor %}</ul>
-  
+
