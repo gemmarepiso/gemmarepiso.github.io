@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Segmentem verbs en morfemes · Tema 5</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 860px;
+      margin: 32px auto;
+      padding: 0 16px 48px 16px;
+      background: #f4f6f8;
+      color: #1e293b;
+      line-height: 1.5;
+    }
+    .card {
+      background: #ffffff;
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0;
+      color: #1e3a5f;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    .badge-curs {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .instructions {
+      font-size: 0.93rem;
+      color: #475569;
+      margin: 6px 0 18px 0;
+    }
+
+    /* Exemples ràpids */
+    .examples-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+    .examples-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #475569;
+      margin-right: 4px;
+    }
+    .ex-btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 0.84rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #1e293b;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .ex-btn:hover {
+      background: #eff6ff;
+      border-color: #3182ce;
+      color: #1d4ed8;
+    }
+    .ex-btn.non-finite-tag {
+      border-style: dashed;
+    }
+
+    /* Fila d'entrada i selector de tipus de forma */
+    .input-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+    .input-wrap {
+      flex: 1 1 260px;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #bfdbfe;
+      border-radius: 10px;
+      font-size: 1.15rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus {
+      border-color: #2563eb;
+    }
+    .mode-toggle {
+      display: flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      gap: 4px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .mode-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.25);
+    }
+    .mode-btn.active.nonpersonal {
+      background: #7c3aed;
+      box-shadow: 0 1px 4px rgba(124, 58, 237, 0.25);
+    }
+
+    .suggestion-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      color: #5b21b6;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      margin-bottom: 16px;
+    }
+    .suggestion-banner button {
+      background: #7c3aed;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Àrea de tall de lletres */
+    .word-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 2px;
+      margin: 18px 0;
+      min-height: 76px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 18px 14px;
+      border-radius: 10px;
+    }
+    .letter {
+      font-size: 2.1rem;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #0f172a;
+      padding: 0 2px;
+      user-select: none;
+    }
+    .split-btn {
+      background: #e2e8f0;
+      border: none;
+      border-radius: 5px;
+      width: 26px;
+      height: 40px;
+      cursor: pointer;
+      font-size: 1.05rem;
+      color: #94a3b8;
+      transition: all 0.15s;
+      margin: 0 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .split-btn:hover {
+      background: #cbd5e1;
+      color: #334155;
+    }
+    .split-btn.active {
+      background: #dc2626;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* Secció de morfemes resultants i inserció de morfs zero */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #334155;
+      margin: 0;
+    }
+    .formula-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+    .formula-pill.nonpersonal {
+      background: #f5f3ff;
+      color: #6d28d9;
+      border-color: #ddd6fe;
+    }
+
+    .morphemes-list {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 14px 0 22px 0;
+      justify-content: center;
+    }
+    .zero-insert-btn {
+      align-self: center;
+      background: #f1f5f9;
+      border: 1px dashed #94a3b8;
+      color: #475569;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .zero-insert-btn:hover {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      color: #0369a1;
+    }
+    .morpheme-box {
+      position: relative;
+      background: #ebf8ff;
+      border: 2px solid #3182ce;
+      padding: 10px 14px;
+      border-radius: 10px;
+      text-align: center;
+      min-width: 112px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .morpheme-box.zero-box {
+      background: #fefce8;
+      border-color: #ca8a04;
+      border-style: dashed;
+    }
+    .morpheme-box.cat-R { background: #eff6ff; border-color: #2563eb; }
+    .morpheme-box.cat-C { background: #ecfdf5; border-color: #059669; }
+    .morpheme-box.cat-T { background: #fffbeb; border-color: #d97706; }
+    .morpheme-box.cat-P { background: #fdf2f8; border-color: #db2777; }
+
+    .remove-zero-btn {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      background: transparent;
+      border: none;
+      color: #9ca3af;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 0 3px;
+    }
+    .remove-zero-btn:hover {
+      color: #dc2626;
+    }
+    .morpheme-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      display: block;
+    }
+    .morpheme-box.zero-box .morpheme-text {
+      color: #a16207;
+    }
+    .morpheme-box select {
+      font-size: 0.84rem;
+      padding: 5px 6px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      width: 100%;
+      cursor: pointer;
+    }
+    .internal-r-input {
+      font-size: 0.78rem;
+      padding: 3px 6px;
+      border: 1px solid #93c5fd;
+      border-radius: 5px;
+      width: 100%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      text-align: center;
+      color: #1e40af;
+      background: #ffffff;
+    }
+
+    /* Guia visual dels 3 passos */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 18px 0;
+    }
+    @media (max-width: 720px) {
+      .steps-grid { grid-template-columns: 1fr; }
+    }
+    .step-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .step-card.completed {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .step-card.blocked {
+      border-color: #e11d48;
+      background: #fff1f2;
+    }
+    .step-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .step-num {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #1e3a5f;
+    }
+    .step-card.blocked .step-num {
+      color: #be123c;
+    }
+    .step-status-dot {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+    }
+    .step-card.completed .step-status-dot {
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .step-card.blocked .step-status-dot {
+      background: #ffe4e6;
+      color: #be123c;
+    }
+    .step-desc {
+      font-size: 0.84rem;
+      color: #334155;
+      margin: 0;
+    }
+    .step-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 6px 10px;
+      color: #0f172a;
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .step-card.blocked .step-value {
+      background: #ffe4e6;
+      border-color: #fda4af;
+      color: #9f1239;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.84rem;
+    }
+    .diag-questions {
+      font-size: 0.79rem;
+      color: #475569;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 6px;
+      padding: 7px 9px;
+    }
+    .diag-questions p { margin: 2px 0; }
+    .person-ref {
+      font-size: 0.78rem;
+      color: #475569;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 8px;
+      text-align: center;
+    }
+
+    /* Quadre de feedback */
+    .feedback-box {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-top: 16px;
+      font-size: 0.91rem;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    .feedback-box.warning {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .feedback-box.error {
+      background: #fef2f2;
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+    .feedback-box.success {
+      background: #f0fdf4;
+      border-color: #22c55e;
+      color: #166534;
+    }
+    .feedback-title {
+      font-weight: 700;
+      margin: 0 0 6px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .feedback-list {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .feedback-list li {
+      margin-bottom: 4px;
+    }
+
+    /* Barra d'accions i còpia */
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .action-btn {
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-check {
+      background: #1e3a5f;
+      color: #ffffff;
+    }
+    .btn-check:hover {
+      background: #152a45;
+    }
+    .btn-copy-empty {
+      background: #ffffff;
+      color: #0369a1;
+      border-color: #0284c7;
+    }
+    .btn-copy-empty:hover {
+      background: #e0f2fe;
+    }
+    .btn-copy-filled {
+      background: #ffffff;
+      color: #15803d;
+      border-color: #16a34a;
+    }
+    .btn-copy-filled:hover {
+      background: #dcfce7;
+    }
+    .btn-reset {
+      background: #f1f5f9;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+    .btn-reset:hover {
+      background: #e2e8f0;
+    }
+    .copy-toast {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #15803d;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .copy-toast.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header-row">
+    <h1>Segmentem verbs en morfemes</h1>
+    <span class="badge-curs">Tema 5 · Flexió verbal (UAB)</span>
+  </div>
+  <p class="instructions">
+    Escriu una forma verbal o tria un exemple de classe. Fes clic als botons <code>|</code> per tallar el mot, afegeix morfs zero (<code>+ Ø</code>) quan calgui i assigna cada categoria seguint els <strong>3 passos</strong>.
+  </p>
+
+  <!-- Exemples de les diapositives -->
+  <div class="examples-bar">
+    <span class="examples-label">Exemples:</span>
+    <button type="button" class="ex-btn" onclick="loadExample('passaven')">passaven</button>
+    <button type="button" class="ex-btn" onclick="loadExample('netegem')">netegem</button>
+    <button type="button" class="ex-btn" onclick="loadExample('rebria')">rebria</button>
+    <button type="button" class="ex-btn non-finite-tag" onclick="loadExample('sabut')" title="Forma no personal (participi)">sabut (np)</button>
+    <button type="button" class="ex-btn" onclick="loadExample('tallin')">tallin</button>
+    <button type="button" class="ex-btn" onclick="loadExample('compres')">compres</button>
+    <button type="button" class="ex-btn" onclick="loadExample('aclareix')">aclareix</button>
+    <button type="button" class="ex-btn" onclick="loadExample('surt')">surt</button>
+    <button type="button" class="ex-btn non-finite-tag" onclick="loadExample('saltar')" title="Forma no personal (infinitiu)">saltar (np)</button>
+    <button type="button" class="ex-btn" onclick="loadExample('partireu')">partireu</button>
+    <button type="button" class="ex-btn" onclick="loadExample('pensaríem')">pensaríem</button>
+    <button type="button" class="ex-btn" onclick="loadExample('posessis')">posessis</button>
+    <button type="button" class="ex-btn" onclick="loadExample('sabrà')">sabrà</button>
+  </div>
+
+  <!-- Entrada de text i selector de forma personal vs no personal -->
+  <div class="input-controls">
+    <div class="input-wrap">
+      <input type="text" id="wordInput" placeholder="Escriu una forma verbal (ex. passaven, sabut)..." oninput="onWordInput()" autocomplete="off">
+    </div>
+    <div class="mode-toggle" role="group" aria-label="Tipus de forma verbal">
+      <button type="button" id="btnPersonal" class="mode-btn active" onclick="setFormType('personal')">
+        Forma personal<br><span style="font-size:0.74rem;font-weight:500;">(R + C + T + P)</span>
+      </button>
+      <button type="button" id="btnNonPersonal" class="mode-btn" onclick="setFormType('nonpersonal')">
+        Forma no personal<br><span style="font-size:0.74rem;font-weight:500;">(inf., ger., part. · R + C + T)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Suggeriment automàtic si es detecta infinitiu/gerundi/participi -->
+  <div id="suggestionBanner" class="suggestion-banner">
+    <span id="suggestionText">Aquesta forma sembla una forma no personal (infinitiu, gerundi o participi).</span>
+    <button type="button" id="suggestionActionBtn" onclick="applySuggestion()">Canvia a forma no personal</button>
+  </div>
+
+  <!-- Lletres amb botons de tall -->
+  <div id="wordContainer" class="word-container">
+    <span style="color:#94a3b8;font-size:0.95rem;">Escriu un verb a dalt o selecciona un exemple per començar...</span>
+  </div>
+
+  <!-- Secció principal d'anàlisi -->
+  <div id="analysisSection" style="display:none;">
+    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 18px 0;">
+
+    <div class="section-header">
+      <h2 class="section-title">Morfemes resultants (pots inserir <code>Ø</code> amb els botons <code>+ Ø</code>):</h2>
+      <span id="formulaPill" class="formula-pill">Estructura: R + C + T + P</span>
+    </div>
+
+    <div id="morphemesList" class="morphemes-list"></div>
+
+    <!-- Panell dels 3 passos -->
+    <div class="steps-grid">
+      <!-- 1r pas -->
+      <div id="step1Card" class="step-card">
+        <div>
+          <div class="step-header">
+            <span class="step-num">1r pas · Radical (R)</span>
+            <span id="step1Status" class="step-status-dot">Pendent</span>
+          </div>
+          <p class="step-desc">Identifica el radical verbal (arrel o arrel + afixos derivatius, ex. <code>net+eg</code>).</p>
+        </div>
+        <div id="step1Value" class="step-value">—</div>
+      </div>
+
+      <!-- 2n pas -->
+      <div id="step2Card" class="step-card">
+        <div>
+          <div class="step-header">
+            <span class="step-num">2n pas · Persona/Nombre (P)</span>
+            <span id="step2Status" class="step-status-dot">Pendent</span>
+          </div>
+          <p id="step2Desc" class="step-desc">Només en formes personals. Morfs fixos per a tots els verbs i temps:</p>
+          <div id="personRefBox" class="person-ref">1sg: Ø · 2sg: -s · 3sg: Ø<br>1pl: -m · 2pl: -u · 3pl: -n</div>
+        </div>
+        <div id="step2Value" class="step-value">—</div>
+      </div>
+
+      <!-- 3r pas -->
+      <div id="step3Card" class="step-card">
+        <div>
+          <div class="step-header">
+            <span class="step-num">3r pas · Conjugació (C) i TAM (T)</span>
+            <span id="step3Status" class="step-status-dot">Pendent</span>
+          </div>
+          <div class="diag-questions">
+            <p><strong>(a)</strong> La resta comença per vocal?</p>
+            <p><strong>(b)</strong> Conté alguna vocal tònica?</p>
+            <p style="margin-top:4px;color:#0f172a;">• <strong>Sí + Sí:</strong> 1a vocal (o <code>-eix</code>) = <strong>C</strong>; resta = <strong>T</strong>.<br>• <strong>Algun NO:</strong> tot = <strong>T</strong>; <strong>C = Ø</strong>.</p>
+          </div>
+        </div>
+        <div id="step3Value" class="step-value">C: — | T: —</div>
+      </div>
+    </div>
+
+    <!-- Quadre de feedback en temps real -->
+    <div id="feedbackBox" class="feedback-box"></div>
+
+    <!-- Botons d'acció i còpia -->
+    <div class="actions-bar">
+      <div class="btn-group">
+        <button type="button" class="action-btn btn-check" onclick="validateSolution(true)">
+          Comprova l'anàlisi
+        </button>
+        <button type="button" class="action-btn btn-reset" onclick="resetCuts()">
+          Reinicia talls i Ø
+        </button>
+      </div>
+
+      <div class="btn-group" style="align-items:center;">
+        <span id="copyToast" class="copy-toast">Copiat al porta-retalls!</span>
+        <button type="button" class="action-btn btn-copy-empty" onclick="copyEmptyTemplate()" title="Copia la plantilla buida per enganxar en un document">
+          Copia el conjunt buit
+        </button>
+        <button type="button" class="action-btn btn-copy-filled" onclick="copyCurrentAnalysis()" title="Copia la teva segmentació actual">
+          Copia la meva segmentació
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Base de dades dels 13 exemples de les diapositives del Tema 5
+  const SLIDE_EXAMPLES = {
+    'passaven':  { type: 'personal',    morphemes: [{ text: 'pass', cat: 'R' }, { text: 'a', cat: 'C' }, { text: 've', cat: 'T' }, { text: 'n', cat: 'P' }] },
+    'netegem':   { type: 'personal',    morphemes: [{ text: 'neteg', cat: 'R', internal: 'net+eg' }, { text: 'e', cat: 'C' }, { text: 'Ø', cat: 'T' }, { text: 'm', cat: 'P' }] },
+    'rebria':    { type: 'personal',    morphemes: [{ text: 'reb', cat: 'R' }, { text: 'Ø', cat: 'C' }, { text: 'ria', cat: 'T' }, { text: 'Ø', cat: 'P' }] },
+    'sabut':     { type: 'nonpersonal', morphemes: [{ text: 'sab', cat: 'R' }, { text: 'u', cat: 'C' }, { text: 't', cat: 'T' }] },
+    'tallin':    { type: 'personal',    morphemes: [{ text: 'tall', cat: 'R' }, { text: 'Ø', cat: 'C' }, { text: 'i', cat: 'T' }, { text: 'n', cat: 'P' }] },
+    'compres':   { type: 'personal',    morphemes: [{ text: 'compr', cat: 'R' }, { text: 'Ø', cat: 'C' }, { text: 'e', cat: 'T' }, { text: 's', cat: 'P' }] },
+    'aclareix':  { type: 'personal',    morphemes: [{ text: 'aclar', cat: 'R', internal: 'a+clar+Ø' }, { text: 'eix', cat: 'C' }, { text: 'Ø', cat: 'T' }, { text: 'Ø', cat: 'P' }] },
+    'surt':      { type: 'personal',    morphemes: [{ text: 'surt', cat: 'R' }, { text: 'Ø', cat: 'C' }, { text: 'Ø', cat: 'T' }, { text: 'Ø', cat: 'P' }] },
+    'saltar':    { type: 'nonpersonal', morphemes: [{ text: 'salt', cat: 'R' }, { text: 'a', cat: 'C' }, { text: 'r', cat: 'T' }] },
+    'partireu':  { type: 'personal',    morphemes: [{ text: 'part', cat: 'R' }, { text: 'i', cat: 'C' }, { text: 're', cat: 'T' }, { text: 'u', cat: 'P' }] },
+    'pensaríem': { type: 'personal',    morphemes: [{ text: 'pens', cat: 'R' }, { text: 'a', cat: 'C' }, { text: 'ríe', cat: 'T' }, { text: 'm', cat: 'P' }] },
+    'posessis':  { type: 'personal',    morphemes: [{ text: 'pos', cat: 'R' }, { text: 'e', cat: 'C' }, { text: 'ssi', cat: 'T' }, { text: 's', cat: 'P' }] },
+    'sabrà':     { type: 'personal',    morphemes: [{ text: 'sab', cat: 'R' }, { text: 'Ø', cat: 'C' }, { text: 'rà', cat: 'T' }, { text: 'Ø', cat: 'P' }] }
+  };
+
+  // Estat de l'aplicació
+  let state = {
+    word: '',
+    formType: 'personal', // 'personal' | 'nonpersonal'
+    cuts: [],             // Array de booleans de longitud word.length - 1
+    zeroSlots: [],        // Array de nombres: quants Ø hi ha abans de cada segment (longitud = numSegments + 1)
+    labels: {},           // Mapa clau -> 'R' | 'C' | 'T' | 'P' | ''
+    internalR: '',        // Desglossament intern opcional de R (ex. net+eg)
+    explicitCheck: false
+  };
+
+  function loadExample(word) {
+    const input = document.getElementById('wordInput');
+    input.value = word;
+    const ex = SLIDE_EXAMPLES[word.toLowerCase()];
+    state.word = word;
+    state.formType = ex ? ex.type : detectFormType(word);
+    state.cuts = new Array(Math.max(0, word.length - 1)).fill(false);
+    state.zeroSlots = [0, 0];
+    state.labels = {};
+    state.internalR = '';
+    state.explicitCheck = false;
+    updateModeButtons();
+    hideSuggestion();
+    renderWord();
+  }
+
+  function detectFormType(word) {
+    const w = word.toLowerCase().trim();
+    if (!w) return 'personal';
+    if (SLIDE_EXAMPLES[w]) return SLIDE_EXAMPLES[w].type;
+    // Heurística per suggerir forma no personal (infinitiu, gerundi, participi)
+    if (/(ar|er|re|ir|nt|at|ada|ats|ades|ut|uda|uts|udes|it|ida|its|ides)$/.test(w)) {
+      return 'nonpersonal';
+    }
+    return 'personal';
+  }
+
+  function onWordInput() {
+    const raw = document.getElementById('wordInput').value.trim();
+    state.word = raw;
+    state.cuts = new Array(Math.max(0, raw.length - 1)).fill(false);
+    state.zeroSlots = [0, 0];
+    state.labels = {};
+    state.internalR = '';
+    state.explicitCheck = false;
+
+    const lower = raw.toLowerCase();
+    if (SLIDE_EXAMPLES[lower]) {
+      state.formType = SLIDE_EXAMPLES[lower].type;
+      updateModeButtons();
+      hideSuggestion();
+    } else if (raw.length >= 3) {
+      const guessed = detectFormType(raw);
+      if (guessed === 'nonpersonal' && state.formType === 'personal') {
+        showSuggestion('Aquesta forma sembla una forma no personal (infinitiu, gerundi o participi).');
+      } else {
+        hideSuggestion();
+      }
+    } else {
+      hideSuggestion();
+    }
+
+    renderWord();
+  }
+
+  function showSuggestion(msg) {
+    const banner = document.getElementById('suggestionBanner');
+    document.getElementById('suggestionText').textContent = msg;
+    banner.style.display = 'flex';
+  }
+
+  function hideSuggestion() {
+    document.getElementById('suggestionBanner').style.display = 'none';
+  }
+
+  function applySuggestion() {
+    setFormType('nonpersonal');
+    hideSuggestion();
+  }
+
+  function setFormType(type) {
+    state.formType = type;
+    // Si passem a forma no personal, esborrem qualsevol etiqueta 'P' assignada
+    if (type === 'nonpersonal') {
+      Object.keys(state.labels).forEach(k => {
+        if (state.labels[k] === 'P') state.labels[k] = '';
+      });
+    }
+    updateModeButtons();
+    renderMorphemes();
+  }
+
+  function updateModeButtons() {
+    const btnP = document.getElementById('btnPersonal');
+    const btnNP = document.getElementById('btnNonPersonal');
+    const pill = document.getElementById('formulaPill');
+
+    if (state.formType === 'personal') {
+      btnP.classList.add('active');
+      btnNP.classList.remove('active', 'nonpersonal');
+      pill.textContent = 'Estructura: R + C + T + P';
+      pill.classList.remove('nonpersonal');
+    } else {
+      btnP.classList.remove('active');
+      btnNP.classList.add('active', 'nonpersonal');
+      pill.textContent = 'Estructura: R + C + T (sense P)';
+      pill.classList.add('nonpersonal');
+    }
+  }
+
+  function resetCuts() {
+    if (!state.word) return;
+    state.cuts = new Array(Math.max(0, state.word.length - 1)).fill(false);
+    state.zeroSlots = [0, 0];
+    state.labels = {};
+    state.internalR = '';
+    state.explicitCheck = false;
+    renderWord();
+  }
+
+  function renderWord() {
+    const container = document.getElementById('wordContainer');
+    const section = document.getElementById('analysisSection');
+    container.innerHTML = '';
+
+    if (!state.word) {
+      container.innerHTML = '<span style="color:#94a3b8;font-size:0.95rem;">Escriu un verb a dalt o selecciona un exemple per començar...</span>';
+      section.style.display = 'none';
+      return;
+    }
+
+    section.style.display = 'block';
+    const letters = Array.from(state.word);
+
+    letters.forEach((char, index) => {
+      const letterSpan = document.createElement('span');
+      letterSpan.className = 'letter';
+      letterSpan.textContent = char;
+      container.appendChild(letterSpan);
+
+      if (index < letters.length - 1) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'split-btn' + (state.cuts[index] ? ' active' : '');
+        btn.textContent = '|';
+        btn.title = state.cuts[index] ? 'Elimina aquest tall' : 'Talla aquí';
+        btn.onclick = () => {
+          state.cuts[index] = !state.cuts[index];
+          // Reiniciem zeroSlots per evitar desquadraments quan canvia el nombre de segments
+          const segCount = state.cuts.filter(Boolean).length + 1;
+          state.zeroSlots = new Array(segCount + 1).fill(0);
+          state.explicitCheck = false;
+          renderWord();
+        };
+        container.appendChild(btn);
+      }
+    });
+
+    renderMorphemes();
+  }
+
+  function getTextSegments() {
+    const letters = Array.from(state.word);
+    const segments = [];
+    let current = '';
+    letters.forEach((ch, idx) => {
+      current += ch;
+      if (idx < state.cuts.length && state.cuts[idx]) {
+        segments.push(current);
+        current = '';
+      }
+    });
+    if (current) segments.push(current);
+    return segments;
+  }
+
+  function buildSequenceItems() {
+    const textSegs = getTextSegments();
+    // Ens assegurem que zeroSlots tingui longitud textSegs.length + 1
+    if (state.zeroSlots.length !== textSegs.length + 1) {
+      const next = new Array(textSegs.length + 1).fill(0);
+      for (let i = 0; i < Math.min(next.length, state.zeroSlots.length); i++) {
+        next[i] = state.zeroSlots[i];
+      }
+      state.zeroSlots = next;
+    }
+
+    const items = [];
+    for (let slot = 0; slot <= textSegs.length; slot++) {
+      const zCount = state.zeroSlots[slot] || 0;
+      for (let z = 0; z < zCount; z++) {
+        const key = `z-${slot}-${z}`;
+        items.push({
+          key,
+          text: 'Ø',
+          isZero: true,
+          slot,
+          zeroIndex: z,
+          cat: state.labels[key] || ''
+        });
+      }
+      if (slot < textSegs.length) {
+        const key = `t-${slot}-${textSegs[slot]}`;
+        items.push({
+          key,
+          text: textSegs[slot],
+          isZero: false,
+          slot,
+          cat: state.labels[key] || ''
+        });
+      }
+    }
+    return items;
+  }
+
+  function addZeroAtSlot(slot) {
+    state.zeroSlots[slot] = (state.zeroSlots[slot] || 0) + 1;
+    state.explicitCheck = false;
+    renderMorphemes();
+  }
+
+  function removeZeroAtSlot(slot, zeroIndex) {
+    const currentCount = state.zeroSlots[slot] || 0;
+    if (currentCount <= 0) return;
+    // Reindexem etiquetes dels Ø d'aquest slot
+    for (let i = zeroIndex; i < currentCount - 1; i++) {
+      state.labels[`z-${slot}-${i}`] = state.labels[`z-${slot}-${i + 1}`] || '';
+    }
+    delete state.labels[`z-${slot}-${currentCount - 1}`];
+    state.zeroSlots[slot] = currentCount - 1;
+    state.explicitCheck = false;
+    renderMorphemes();
+  }
+
+  function renderMorphemes() {
+    const list = document.getElementById('morphemesList');
+    list.innerHTML = '';
+
+    const textSegs = getTextSegments();
+    const items = buildSequenceItems();
+
+    // Renderitzem per slots: [botó +Ø] [Øs del slot] [segment de text] ... [botó +Ø final]
+    let itemCursor = 0;
+
+    for (let slot = 0; slot <= textSegs.length; slot++) {
+      // Botó + Ø abans d'aquest slot (llevat de l'inici absolut abans de R, tot i que ho permetem després del 1r segment o en qualsevol posició)
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'zero-insert-btn';
+      addBtn.textContent = '+ Ø';
+      addBtn.title = 'Insereix un morf zero (Ø) en aquesta posició';
+      addBtn.onclick = () => addZeroAtSlot(slot);
+      list.appendChild(addBtn);
+
+      // Renderitzem tots els Ø d'aquest slot
+      while (itemCursor < items.length && items[itemCursor].isZero && items[itemCursor].slot === slot) {
+        list.appendChild(createMorphemeCard(items[itemCursor]));
+        itemCursor++;
+      }
+
+      // Renderitzem el segment de text corresponent
+      if (itemCursor < items.length && !items[itemCursor].isZero && items[itemCursor].slot === slot) {
+        list.appendChild(createMorphemeCard(items[itemCursor]));
+        itemCursor++;
+      }
+    }
+
+    updateStepsAndFeedback(items);
+  }
+
+  function createMorphemeCard(item) {
+    const box = document.createElement('div');
+    let cls = 'morpheme-box';
+    if (item.isZero) cls += ' zero-box';
+    if (item.cat) cls += ` cat-${item.cat}`;
+    box.className = cls;
+
+    if (item.isZero) {
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'remove-zero-btn';
+      delBtn.textContent = '×';
+      delBtn.title = 'Elimina aquest morf Ø';
+      delBtn.onclick = () => removeZeroAtSlot(item.slot, item.zeroIndex);
+      box.appendChild(delBtn);
+    }
+
+    const span = document.createElement('span');
+    span.className = 'morpheme-text';
+    span.textContent = item.text;
+    box.appendChild(span);
+
+    const select = document.createElement('select');
+    const isNonPersonal = state.formType === 'nonpersonal';
+    select.innerHTML = `
+      <option value="">-- Categoria --</option>
+      <option value="R">R (Radical)</option>
+      <option value="C">C (Conjugació / VT)</option>
+      <option value="T">T (Temps/Aspecte/Mode)</option>
+      <option value="P" ${isNonPersonal ? 'disabled' : ''}>${isNonPersonal ? 'P (No aplicable · forma no pers.)' : 'P (Persona/Nombre)'}</option>
+    `;
+    select.value = item.cat;
+    select.onchange = (e) => {
+      state.labels[item.key] = e.target.value;
+      state.explicitCheck = false;
+      renderMorphemes();
+    };
+    box.appendChild(select);
+
+    // Si està marcat com a R i no és zero, permetem opcionalment indicar l'estructura interna (ex. net+eg)
+    if (item.cat === 'R' && !item.isZero) {
+      const rInput = document.createElement('input');
+      rInput.type = 'text';
+      rInput.className = 'internal-r-input';
+      rInput.placeholder = 'Estructura R (ex. net+eg)';
+      rInput.title = 'Opcional: desglossa arrel + afix derivatiu dins de R';
+      rInput.value = state.internalR;
+      rInput.oninput = (e) => {
+        state.internalR = e.target.value;
+        updateStepsAndFeedback(buildSequenceItems());
+      };
+      box.appendChild(rInput);
+    }
+
+    return box;
+  }
+
+  function updateStepsAndFeedback(items) {
+    const isNonPersonal = state.formType === 'nonpersonal';
+    const rItems = items.filter(i => i.cat === 'R');
+    const cItems = items.filter(i => i.cat === 'C');
+    const tItems = items.filter(i => i.cat === 'T');
+    const pItems = items.filter(i => i.cat === 'P');
+
+    // PAS 1: R
+    const s1Card = document.getElementById('step1Card');
+    const s1Status = document.getElementById('step1Status');
+    const s1Val = document.getElementById('step1Value');
+    if (rItems.length === 1) {
+      s1Card.classList.add('completed');
+      s1Status.textContent = 'Identificat';
+      const detail = state.internalR.trim() ? ` (${state.internalR.trim()})` : '';
+      s1Val.textContent = `R = ${rItems[0].text}${detail}`;
+    } else if (rItems.length > 1) {
+      s1Card.classList.remove('completed');
+      s1Status.textContent = 'Múltiple';
+      s1Val.textContent = rItems.map(x => x.text).join(' + ');
+    } else {
+      s1Card.classList.remove('completed');
+      s1Status.textContent = 'Pendent';
+      s1Val.textContent = '—';
+    }
+
+    // PAS 2: P (bloquejat si és forma no personal)
+    const s2Card = document.getElementById('step2Card');
+    const s2Status = document.getElementById('step2Status');
+    const s2Desc = document.getElementById('step2Desc');
+    const personRefBox = document.getElementById('personRefBox');
+    const s2Val = document.getElementById('step2Value');
+
+    if (isNonPersonal) {
+      s2Card.classList.remove('completed');
+      s2Card.classList.add('blocked');
+      s2Status.textContent = 'NO APLICA';
+      s2Desc.textContent = 'Els infinitius, gerundis i participis no tenen morf de persona (no ho confonguis amb P = Ø).';
+      personRefBox.style.display = 'none';
+      s2Val.textContent = 'NO! És una forma no personal (sense P)';
+    } else {
+      s2Card.classList.remove('blocked');
+      s2Desc.textContent = 'Només en formes personals. Morfs fixos per a tots els verbs i temps:';
+      personRefBox.style.display = 'block';
+      if (pItems.length === 1) {
+        s2Card.classList.add('completed');
+        s2Status.textContent = 'Identificat';
+        s2Val.textContent = `P = ${pItems[0].text}`;
+      } else if (pItems.length > 1) {
+        s2Card.classList.remove('completed');
+        s2Status.textContent = 'Múltiple';
+        s2Val.textContent = pItems.map(x => x.text).join(' + ');
+      } else {
+        s2Card.classList.remove('completed');
+        s2Status.textContent = 'Pendent';
+        s2Val.textContent = '—';
+      }
+    }
+
+    // PAS 3: C i T
+    const s3Card = document.getElementById('step3Card');
+    const s3Status = document.getElementById('step3Status');
+    const s3Val = document.getElementById('step3Value');
+    const cStr = cItems.length ? cItems.map(x => x.text).join(' + ') : '—';
+    const tStr = tItems.length ? tItems.map(x => x.text).join(' + ') : '—';
+    s3Val.textContent = `C: ${cStr}  |  T: ${tStr}`;
+    if (cItems.length === 1 && tItems.length === 1) {
+      s3Card.classList.add('completed');
+      s3Status.textContent = 'Identificat';
+    } else {
+      s3Card.classList.remove('completed');
+      s3Status.textContent = 'Pendent';
+    }
+
+    validateSolution(state.explicitCheck);
+  }
+
+  function validateSolution(isExplicitClick) {
+    if (isExplicitClick) state.explicitCheck = true;
+    const items = buildSequenceItems();
+    const box = document.getElementById('feedbackBox');
+    const isNonPersonal = state.formType === 'nonpersonal';
+
+    const rItems = items.filter(i => i.cat === 'R');
+    const cItems = items.filter(i => i.cat === 'C');
+    const tItems = items.filter(i => i.cat === 'T');
+    const pItems = items.filter(i => i.cat === 'P');
+    const unlabeled = items.filter(i => !i.cat);
+
+    const warnings = [];
+    const errors = [];
+
+    // 1. Avisos de morfs que falten
+    if (rItems.length === 0) {
+      warnings.push('Et falta identificar el <strong>Radical (R)</strong> (1r pas).');
+    } else if (rItems.length > 1) {
+      errors.push('Has marcat més d’un segment com a <strong>R</strong>. Si el radical té prefix o sufix derivatiu (ex. <code>net+eg</code>), mantén-lo unit com a un sol <strong>R</strong>.');
+    }
+
+    if (!isNonPersonal) {
+      if (pItems.length === 0) {
+        warnings.push('Et falta el morf de <strong>Persona/Nombre (P)</strong> (2n pas). Si és 1sg o 3sg i no té marca explícita, recorda inserir un morf <code>+ Ø</code> al final i etiquetar-lo com a <strong>P</strong>.');
+      } else if (pItems.length > 1) {
+        errors.push('Només hi pot haver un morf de <strong>Persona/Nombre (P)</strong>.');
+      }
+    } else if (pItems.length > 0) {
+      errors.push('Aquesta és una <strong>forma no personal</strong>: no té morf <strong>P</strong> (ni tan sols <code>Ø</code>).');
+    }
+
+    if (cItems.length === 0) {
+      warnings.push('Et falta el morf de <strong>Conjugació / vocal temàtica (C)</strong> (3r pas). Si la resposta a les preguntes (a) o (b) és NO, insereix un morf <code>+ Ø</code> i etiqueta’l com a <strong>C</strong>.');
+    } else if (cItems.length > 1) {
+      errors.push('Només hi pot haver un morf de <strong>Conjugació (C)</strong>.');
+    }
+
+    if (tItems.length === 0) {
+      warnings.push('Et falta el morf de <strong>Temps/Aspecte/Mode (T)</strong> (3r pas). Si no té realització fònica (com a <em>netegem</em> o <em>surt</em>), insereix un morf <code>+ Ø</code> i etiqueta’l com a <strong>T</strong>.');
+    } else if (tItems.length > 1) {
+      errors.push('Només hi pot haver un morf de <strong>Temps/Aspecte/Mode (T)</strong>.');
+    }
+
+    if (unlabeled.length > 0) {
+      warnings.push(`Tens ${unlabeled.length} segment${unlabeled.length > 1 ? 's' : ''} pendent${unlabeled.length > 1 ? 's' : ''} d’etiquetar (<code>${unlabeled.map(u => u.text).join(', ')}</code>).`);
+    }
+
+    // 2. Comprovació de l'ordre canònic R + C + T (+ P)
+    const assignedOrder = items.map(i => i.cat).filter(Boolean).join('+');
+    const expectedOrder = isNonPersonal ? 'R+C+T' : 'R+C+T+P';
+    if (assignedOrder && warnings.length === 0 && errors.length === 0 && assignedOrder !== expectedOrder) {
+      errors.push(`L’ordre actual dels morfs és <strong>${assignedOrder}</strong>, però l’estructura canònica ha de ser <strong>${expectedOrder}</strong>.`);
+    }
+
+    // 3. Validació exacta contra els exemples de les diapositives si l'alumne prem "Comprova l'anàlisi"
+    const exampleData = SLIDE_EXAMPLES[state.word.toLowerCase()];
+    if (errors.length === 0 && warnings.length === 0) {
+      if (exampleData) {
+        const expectedSig = exampleData.morphemes.map(m => `${m.text}:${m.cat}`).join('|');
+        const currentSig = items.map(i => `${i.text}:${i.cat}`).join('|');
+        if (exampleData.type !== state.formType) {
+          errors.push(`Atenció: la forma <em>${state.word}</em> és una forma <strong>${exampleData.type === 'nonpersonal' ? 'no personal' : 'personal'}</strong>.`);
+        } else if (expectedSig === currentSig) {
+          box.className = 'feedback-box success';
+          box.innerHTML = `<p class="feedback-title">✓ Segmentació correcta!</p>
+            <p style="margin:0;">Estructura completa: <strong>${items.map(i => `${i.text} (${i.cat})`).join(' + ')}</strong></p>`;
+          return;
+        } else if (isExplicitClick) {
+          errors.push('L’estructura <strong>' + expectedOrder + '</strong> és completa, però els talls o els morfs <code>Ø</code> no coincideixen encara amb la segmentació de les diapositives. Revisa les preguntes del 3r pas!');
+        }
+      }
+
+      if (errors.length === 0) {
+        box.className = 'feedback-box success';
+        box.innerHTML = `<p class="feedback-title">✓ Estructura morfològica completa (${expectedOrder})!</p>
+          <p style="margin:0;">Anàlisi actual: <strong>${items.map(i => `${i.text} (${i.cat})`).join(' + ')}</strong>${!exampleData && isExplicitClick ? ' — Verifica amb la teoria del Tema 5 que els talls i els morfs Ø corresponguin al paradigma del verb.' : ''}</p>`;
+        return;
+      }
+    }
+
+    if (errors.length > 0) {
+      box.className = 'feedback-box error';
+      box.innerHTML = `<p class="feedback-title">Revisa la segmentació:</p><ul class="feedback-list">${[...errors, ...warnings].map(m => `<li>${m}</li>`).join('')}</ul>`;
+    } else {
+      box.className = 'feedback-box warning';
+      box.innerHTML = `<p class="feedback-title">Progrés de l'anàlisi (${expectedOrder}):</p><ul class="feedback-list">${warnings.map(m => `<li>${m}</li>`).join('')}</ul>`;
+    }
+  }
+
+  // Copia el conjunt buit (plantilla buida llesta per omplir en tasques)
+  function copyEmptyTemplate() {
+    const w = state.word || '[forma verbal]';
+    const isNP = state.formType === 'nonpersonal';
+    let text = '';
+    if (isNP) {
+      text = `${w}: ____ (R) + ____ (C) + ____ (T)\n` +
+             `  1r pas (R): ____\n` +
+             `  2n pas (P): NO!! Forma no personal (sense morf P)\n` +
+             `  3r pas (C i T): C = ____ | T = ____`;
+    } else {
+      text = `${w}: ____ (R) + ____ (C) + ____ (T) + ____ (P)\n` +
+             `  1r pas (R): ____\n` +
+             `  2n pas (P): ____\n` +
+             `  3r pas (C i T): C = ____ | T = ____`;
+    }
+    copyTextToClipboard(text, 'Conjunt buit copiat!');
+  }
+
+  // Copia la segmentació actual de l'estudiant
+  function copyCurrentAnalysis() {
+    const w = state.word || '[forma verbal]';
+    const items = buildSequenceItems();
+    const formatted = items.map(i => `${i.text} (${i.cat || '?'})`).join(' + ');
+    const rText = items.filter(i => i.cat === 'R').map(i => i.text).join(' + ') || '____';
+    const cText = items.filter(i => i.cat === 'C').map(i => i.text).join(' + ') || '____';
+    const tText = items.filter(i => i.cat === 'T').map(i => i.text).join(' + ') || '____';
+    const pText = state.formType === 'nonpersonal'
+      ? 'NO!! Forma no personal'
+      : (items.filter(i => i.cat === 'P').map(i => i.text).join(' + ') || '____');
+
+    const rDetail = state.internalR.trim() ? ` [${state.internalR.trim()}]` : '';
+    const text = `${w}: ${formatted}\n` +
+                 `  1r pas (R): ${rText}${rDetail}\n` +
+                 `  2n pas (P): ${pText}\n` +
+                 `  3r pas (C i T): C = ${cText} | T = ${tText}`;
+    copyTextToClipboard(text, 'Segmentació copiada!');
+  }
+
+  function copyTextToClipboard(text, message) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      const toast = document.getElementById('copyToast');
+      toast.textContent = message;
+      toast.classList.add('visible');
+      setTimeout(() => toast.classList.remove('visible'), 2400);
+    } finally {
+      document.body.removeChild(textarea);
+    }
+  }
+</script>
+
+</body>
+</html>

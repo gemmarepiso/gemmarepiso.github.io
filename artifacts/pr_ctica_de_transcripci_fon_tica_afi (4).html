@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pràctica de Transcripció Fonètica AFI · Català</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    window.tailwind = window.tailwind || {};
+    window.tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "system-ui", "sans-serif"],
+            ipa: ["'Charis SIL'", "'DejaVu Sans'", "serif"]
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    .ipa-font {
+      font-family: "Charis SIL", "DejaVu Sans", "Lucida Sans Unicode", serif;
+    }
+    .ipa-key {
+      transition: transform 0.08s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ipa-key:active {
+      transform: scale(0.94);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- Capçalera institucional -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-ipa text-xl font-bold shadow-sm">
+          [ə]
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+            Laboratori de Fonètica · Transcripció AFI
+          </h1>
+          <p class="text-xs text-slate-500">
+            Dictat fonètic en català central · Sense pistes ortogràfiques
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="globalScoreBadge" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+          Resolts: 0 / 5
+        </span>
+        <button
+          id="toggleTeacherBtn"
+          type="button"
+          class="text-xs font-medium px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer"
+        >
+          Mode Professor
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cos principal -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- Panell de càrrega d'àudios i exportació -->
+    <section id="audioManagerPanel" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+            <h2 class="text-sm font-semibold text-slate-900">Gestió dels fitxers d'àudio</h2>
+          </div>
+          <p id="audioManagerSubtitle" class="text-xs text-slate-600">
+            Selecciona els teus 5 fitxers d'àudio (.wav, .mp3, .ogg). Els noms reals dels fitxers romandran ocults per a l'estudiant.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label
+            for="audioFilesInput"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Carrega els fitxers d'àudio</span>
+          </label>
+          <input
+            id="audioFilesInput"
+            type="file"
+            accept="audio/*"
+            multiple
+            class="hidden"
+          />
+
+          <button
+            id="exportHtmlBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition cursor-pointer"
+            title="Genera un únic fitxer HTML amb els àudios incrustats per penjar a Moodle"
+          >
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Exporta HTML amb àudios incrustats</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Estat dels 5 slots d'àudio (sense mostrar noms de fitxer reals) -->
+      <div id="audioSlotsBar" class="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+    </section>
+
+    <!-- Selector de seqüència d'exercicis -->
+    <nav aria-label="Seqüència d'àudios" class="flex flex-wrap items-center justify-between gap-3">
+      <div id="exerciseTabs" class="flex flex-wrap items-center gap-2"></div>
+
+      <button
+        id="checkAllBtn"
+        type="button"
+        class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer"
+      >
+        Comprova tots els exercicis
+      </button>
+    </nav>
+
+    <!-- Targeta de l'exercici actiu -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <!-- Capçalera de l'àudio actual -->
+      <div class="bg-slate-900 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div id="currentExerciseNumber" class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 flex items-center justify-center font-bold text-sm">
+            1
+          </div>
+          <div>
+            <h2 id="currentExerciseTitle" class="text-base sm:text-lg font-bold tracking-tight">
+              Àudio 1
+            </h2>
+            <p id="currentAudioStatus" class="text-xs text-slate-300">
+              Pendent de carregar el fitxer d'àudio
+            </p>
+          </div>
+        </div>
+
+        <!-- Controls de reproducció -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="playNormalBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+            </svg>
+            <span>Escolta (1.0x)</span>
+          </button>
+
+          <button
+            id="playSlowBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-sm font-medium transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Lent (0.75x)</span>
+          </button>
+
+          <select
+            id="slotAssignSelect"
+            aria-label="Assigna fitxer carregat a aquest àudio"
+            class="hidden text-xs bg-slate-800 border border-slate-700 text-slate-200 rounded-xl px-2.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          ></select>
+        </div>
+      </div>
+
+      <!-- Barra de progrés de l'àudio -->
+      <div class="bg-slate-800 px-5 py-2 flex items-center gap-3 text-xs text-slate-300">
+        <span id="audioCurrentTime" class="font-mono w-10 text-right">0:00</span>
+        <div id="audioProgressTrack" class="flex-1 h-2 bg-slate-700 rounded-full overflow-hidden cursor-pointer">
+          <div id="audioProgressFill" class="h-full bg-indigo-400 w-0 transition-all duration-75"></div>
+        </div>
+        <span id="audioTotalTime" class="font-mono w-10">0:00</span>
+      </div>
+
+      <!-- Camp de resposta AFI -->
+      <div class="p-5 sm:p-6 space-y-5">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <label for="ipaInput" class="text-sm font-semibold text-slate-700">
+              Transcripció fonètica (AFI)
+            </label>
+            <span class="text-xs font-medium text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200">
+              Els claudàtors <code class="font-bold">[...]</code> són obligatoris
+            </span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <input
+                id="ipaInput"
+                type="text"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="Ex.: [ˈkazə] · Escriu la transcripció entre claudàtors [...]"
+                class="w-full ipa-font text-xl sm:text-2xl px-4 py-3.5 rounded-xl border-2 border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none bg-slate-50/60 text-slate-900 tracking-wide transition"
+              />
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                id="backspaceBtn"
+                type="button"
+                title="Esborra el caràcter anterior"
+                class="px-3.5 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-medium text-sm transition cursor-pointer"
+              >
+                ⌫ Esborra
+              </button>
+              <button
+                id="clearInputBtn"
+                type="button"
+                title="Buida el camp"
+                class="px-3.5 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-medium text-sm transition cursor-pointer"
+              >
+                Neteja
+              </button>
+              <button
+                id="checkBtn"
+                type="button"
+                class="px-5 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer"
+              >
+                Comprova
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Àrea de retroacció i correcció -->
+        <div id="feedbackBox" class="hidden rounded-2xl border p-4 sm:p-5 space-y-3"></div>
+
+        <!-- Teclat clicable de l'AFI -->
+        <div class="border-t border-slate-200 pt-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div id="ipaCategoryTabs" class="flex flex-wrap gap-1.5"></div>
+            <div id="ipaSymbolTooltip" class="text-xs text-slate-500 min-h-[1.25rem] flex items-center">
+              Passa el ratolí per sobre d'una cel·la de la taula AFI per veure'n la descripció i un exemple
+            </div>
+          </div>
+
+          <div
+            id="ipaKeysContainer"
+            class="bg-slate-100/80 p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 space-y-4"
+          ></div>
+        </div>
+
+        <!-- Navegació inferior -->
+        <div class="pt-2 flex items-center justify-between border-t border-slate-100">
+          <button
+            id="prevExerciseBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 disabled:opacity-40 transition cursor-pointer"
+          >
+            <span>← Anterior</span>
+          </button>
+
+          <span id="exerciseStepIndicator" class="text-xs font-medium text-slate-500">
+            Exercici 1 de 5
+          </span>
+
+          <button
+            id="nextExerciseBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 disabled:opacity-40 transition cursor-pointer"
+          >
+            <span>Següent →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Resum global de resultats -->
+    <section id="globalSummaryPanel" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Resum global de la seqüència</h3>
+        <button id="closeSummaryBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800 cursor-pointer">
+          Tanca
+        </button>
+      </div>
+      <div id="globalSummaryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- Confirmació d'accés al Mode Professor (sense confirm() natiu) -->
+    <section id="teacherConfirmPanel" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h3 class="text-sm font-bold text-amber-900">Accés al Mode Professor</h3>
+        <p class="text-xs text-amber-800 mt-0.5">
+          El Mode Professor mostra les solucions AFI i permet editar els exercicis. Vols obrir-lo?
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="cancelTeacherBtn" type="button" class="px-3.5 py-2 rounded-xl border border-amber-300 bg-white text-xs font-medium text-amber-900 hover:bg-amber-100 cursor-pointer">
+          Cancel·la
+        </button>
+        <button id="confirmTeacherBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-xs font-semibold text-white cursor-pointer">
+          Sí, obre el Mode Professor
+        </button>
+      </div>
+    </section>
+
+    <!-- Panell Mode Professor -->
+    <section id="teacherPanel" class="hidden bg-white rounded-2xl border-2 border-indigo-200 p-5 sm:p-6 shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Mode Professor · Configuració d'exercicis i solucions</h3>
+          <p class="text-xs text-slate-500">
+            Edita les transcripcions acceptades (separades per comes) o afegeix nous ítems a la seqüència.
+          </p>
+        </div>
+        <button id="closeTeacherPanelBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">
+          Surt del Mode Professor
+        </button>
+      </div>
+
+      <div id="teacherExercisesEditor" class="space-y-4"></div>
+
+      <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <button id="addExerciseBtn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 text-xs font-semibold cursor-pointer">
+          + Afegeix un nou àudio / exercici
+        </button>
+        <button id="saveTeacherChangesBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm cursor-pointer">
+          Desa els canvis
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Missatge flotant (substitueix alert()) -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-lg border border-slate-700"></div>
+
+  <!-- Reproductor d'àudio ocult -->
+  <audio id="hiddenAudioPlayer" preload="auto"></audio>
+
+  <script id="appMainScript">
+    // 1. DADES INICIALS DELS 5 EXERCICIS (sense mostrar la grafia a l'estudiant)
+    const DEFAULT_EXERCISES = [
+      {
+        id: 1,
+        fileHint: "alziascomprat",
+        accepted: ["[əlzjaskumpɾat]", "[əlziaskumpɾat]", "[əlzjaskomprat]", "[əlzjaskumpɾad]"],
+        hint: "Para atenció a la reducció vocàlica àtona ([ə], [u]), la sonorització de la sibilant [z] davant consonant sonora i la semivocal [j] en contacte vocàlic."
+      },
+      {
+        id: 2,
+        fileHint: "llenguadoc",
+        accepted: ["[ʎeŋɡwəðɔk]", "[ʎɛŋɡwəðɔk]", "[ʎeŋɡwadɔk]", "[ʎeŋɡwəðɔɡ]"],
+        hint: "Observa la lateral palatal inicial [ʎ], l'assimilació nasal velar [ŋ] davant [ɡ], la semivocal [w] i l'aproximant dental [ð] en posició intervocàlica."
+      },
+      {
+        id: 3,
+        fileHint: "mesosoic",
+        accepted: ["[məzuzɔjk]", "[məzozɔjk]", "[məzuzɔik]", "[məzuzɔjɡ]"],
+        hint: "Fixa't en les dues sibilants alveolars sonores [z] en posició intervocàlica, la vocal tònica oberta [ɔ] i la semivocal palatal [j]."
+      },
+      {
+        id: 4,
+        fileHint: "mozambic",
+        accepted: ["[musəmbik]", "[mosəmbik]", "[musambik]", "[musəmbiɡ]"],
+        hint: "Comprova la reducció de la vocal àtona inicial a [u], la vocal neutra [ə] abans de la nasal bilabial [m] i l'oclusiva velar sorda final [k]."
+      },
+      {
+        id: 5,
+        fileHint: "trezina",
+        accepted: ["[tɾəd͡zɛnə]", "[tɾədzɛnə]", "[tɾəd͡zenə]", "[tɾədzenə]", "[tɾəd͡zɛna]", "[tɾət͡sɛnə]"],
+        hint: "Revisa la bategant [ɾ] del grup inicial, l'africada alveolar sonora [d͡z] en posició intervocàlica i les dues vocals neutres [ə] àtones."
+      }
+    ];
+
+    // 2. INVENTARI ARTICULATORI DEL CATALÀ (basat en la taula de la pràctica de l'AFI)
+    const CONSONANT_MODES = [
+      "Oclusiva",
+      "Aproximant",
+      "Nasal",
+      "Fricativa",
+      "Africada",
+      "Lateral",
+      "Ròtica bategant",
+      "Ròtica vibrant",
+      "Semivocal"
+    ];
+
+    const CONSONANT_PLACES = [
+      "Bilabial",
+      "Labiodental",
+      "Dental",
+      "Alveolar",
+      "Postalveolar",
+      "Palatal",
+      "Velar"
+    ];
+
+    const VOWEL_HEIGHTS = [
+      "Tancada",
+      "Mitjana-Tancada",
+      "Mitjana",
+      "Mitjana-Oberta",
+      "Oberta"
+    ];
+
+    const VOWEL_BACKNESS = ["Anterior", "Central", "Posterior"];
+
+    const AFI_TABLE_SOUNDS = [
+      // Consonants
+      { symbol: "p", type: "consonant", mode: "Oclusiva", place: "Bilabial", voicing: "Sorda", ex: "pare [ˈpa.ɾə]" },
+      { symbol: "b", type: "consonant", mode: "Oclusiva", place: "Bilabial", voicing: "Sonora", ex: "bol [ˈbɔl]" },
+      { symbol: "t", type: "consonant", mode: "Oclusiva", place: "Dental", voicing: "Sorda", ex: "tossa [ˈto.sə]" },
+      { symbol: "d", type: "consonant", mode: "Oclusiva", place: "Dental", voicing: "Sonora", ex: "dau [ˈdaw]" },
+      { symbol: "k", type: "consonant", mode: "Oclusiva", place: "Velar", voicing: "Sorda", ex: "casa [ˈka.zə]" },
+      { symbol: "ɡ", type: "consonant", mode: "Oclusiva", place: "Velar", voicing: "Sonora", ex: "gat [ˈɡat]" },
+
+      // Aproximants
+      { symbol: "β", type: "consonant", mode: "Aproximant", place: "Bilabial", voicing: "Sonora", ex: "roba [ˈrɔ.βə]" },
+      { symbol: "ð", type: "consonant", mode: "Aproximant", place: "Dental", voicing: "Sonora", ex: "cada [ˈka.ðə]" },
+      { symbol: "ɣ", type: "consonant", mode: "Aproximant", place: "Velar", voicing: "Sonora", ex: "aigua [ˈaj.ɣwə]" },
+
+      // Nasals
+      { symbol: "m", type: "consonant", mode: "Nasal", place: "Bilabial", voicing: "Sonora", ex: "mare [ˈma.ɾə]" },
+      { symbol: "ɱ", type: "consonant", mode: "Nasal", place: "Labiodental", voicing: "Sonora", ex: "amfibi [əɱˈfi.βi]" },
+      { symbol: "n", type: "consonant", mode: "Nasal", place: "Alveolar", voicing: "Sonora", ex: "neu [ˈnew]" },
+      { symbol: "ɲ", type: "consonant", mode: "Nasal", place: "Palatal", voicing: "Sonora", ex: "banya [ˈba.ɲə]" },
+      { symbol: "ŋ", type: "consonant", mode: "Nasal", place: "Velar", voicing: "Sonora", ex: "sang [ˈsaŋ]" },
+
+      // Fricatives
+      { symbol: "f", type: "consonant", mode: "Fricativa", place: "Labiodental", voicing: "Sorda", ex: "foc [ˈfɔk]" },
+      { symbol: "v", type: "consonant", mode: "Fricativa", place: "Labiodental", voicing: "Sonora", ex: "vins [ˈvins] (valencià/balear)" },
+      { symbol: "s", type: "consonant", mode: "Fricativa", place: "Alveolar", voicing: "Sorda", ex: "sac [ˈsak]" },
+      { symbol: "z", type: "consonant", mode: "Fricativa", place: "Alveolar", voicing: "Sonora", ex: "zero [ˈzɛ.ɾu]" },
+      { symbol: "ʃ", type: "consonant", mode: "Fricativa", place: "Postalveolar", voicing: "Sorda", ex: "caixa [ˈka.ʃə]" },
+      { symbol: "ʒ", type: "consonant", mode: "Fricativa", place: "Postalveolar", voicing: "Sonora", ex: "joc [ˈʒɔk]" },
+
+      // Africades
+      { symbol: "t͡s", type: "consonant", mode: "Africada", place: "Alveolar", voicing: "Sorda", ex: "pots [ˈpɔt͡s]" },
+      { symbol: "d͡z", type: "consonant", mode: "Africada", place: "Alveolar", voicing: "Sonora", ex: "dotze [ˈdod͡zə]" },
+      { symbol: "t͡ʃ", type: "consonant", mode: "Africada", place: "Postalveolar", voicing: "Sorda", ex: "cotxe [ˈkot͡ʃə]" },
+      { symbol: "d͡ʒ", type: "consonant", mode: "Africada", place: "Postalveolar", voicing: "Sonora", ex: "metge [ˈmed͡ʒə]" },
+
+      // Laterals i ròtiques
+      { symbol: "l", type: "consonant", mode: "Lateral", place: "Alveolar", voicing: "Sonora", ex: "tela [ˈtɛlə]" },
+      { symbol: "ʎ", type: "consonant", mode: "Lateral", place: "Palatal", voicing: "Sonora", ex: "lloc [ˈʎɔk]" },
+      { symbol: "ɾ", type: "consonant", mode: "Ròtica bategant", place: "Alveolar", voicing: "Sonora", ex: "pare [ˈpa.ɾə]" },
+      { symbol: "r", type: "consonant", mode: "Ròtica vibrant", place: "Alveolar", voicing: "Sonora", ex: "rosa [ˈrɔzə]" },
+
+      // Semivocals
+      { symbol: "j", type: "consonant", mode: "Semivocal", place: "Palatal", voicing: "Sonora", ex: "reina [ˈrej.nə]" },
+      { symbol: "w", type: "consonant", mode: "Semivocal", place: "Velar", voicing: "Sonora", ex: "creu [ˈkɾɛw]" },
+
+      // Vocals
+      { symbol: "i", type: "vocal", height: "Tancada", backness: "Anterior", rounding: "No arrodonida", ex: "mina [ˈmi.nə]" },
+      { symbol: "e", type: "vocal", height: "Mitjana-Tancada", backness: "Anterior", rounding: "No arrodonida", ex: "tenda [ˈtendə]" },
+      { symbol: "ɛ", type: "vocal", height: "Mitjana-Oberta", backness: "Anterior", rounding: "No arrodonida", ex: "mel [ˈmɛl]" },
+      { symbol: "a", type: "vocal", height: "Oberta", backness: "Central", rounding: "No arrodonida", ex: "pala [ˈpa.lə]" },
+      { symbol: "ə", type: "vocal", height: "Mitjana", backness: "Central", rounding: "No arrodonida", ex: "pare [ˈpa.ɾə]" },
+      { symbol: "ɔ", type: "vocal", height: "Mitjana-Oberta", backness: "Posterior", rounding: "Arrodonida", ex: "foc [ˈfɔk]" },
+      { symbol: "o", type: "vocal", height: "Mitjana-Tancada", backness: "Posterior", rounding: "Arrodonida", ex: "sopa [ˈso.pə]" },
+      { symbol: "u", type: "vocal", height: "Tancada", backness: "Posterior", rounding: "Arrodonida", ex: "dura [ˈdu.ɾə]" }
+    ];
+
+    const AUXILIARY_SYMBOLS = [
+      { insert: "[", label: "[", desc: "Claudàtor d'obertura (obligatori)" },
+      { insert: "]", label: "]", desc: "Claudàtor de tancament (obligatori)" },
+      { insert: "ˈ", label: "ˈ", desc: "Accent primari" },
+      { insert: "ˌ", label: "ˌ", desc: "Accent secundari" },
+      { insert: "ː", label: "ː", desc: "Allargament" },
+      { insert: ".", label: ".", desc: "Límit sil·làbic" },
+      { insert: "‿", label: "‿", desc: "Enllaç / sinalefa" },
+      { insert: "ɫ", label: "ɫ", desc: "Lateral alveolar velaritzada" },
+      { insert: "\u0325", label: "◌̥", desc: "Diacrític d'ensordiment" },
+      { insert: "\u032A", label: "◌̪", desc: "Diacrític dental" },
+      { insert: "\u032F", label: "◌̯", desc: "Diacrític no sil·làbic" },
+      { insert: "\u0303", label: "◌̃", desc: "Diacrític de nasalització" }
+    ];
+
+    const KEYBOARD_FILTER_TABS = [
+      "Taules completes",
+      "Consonants",
+      "Vocals"
+    ];
+
+    // 3. ESTAT DE L'APLICACIÓ
+    let exercises = [];
+    let uploadedAudioPool = []; // [{ label: "Fitxer A", url: "...", base64: "..." }]
+    let currentIndex = 0;
+    let activeCategory = "Taules completes";
+    let userResponses = {}; // { [id]: { text: "", checked: false, isCorrect: false } }
+    let toastTimer = null;
+
+    // 4. REFERÈNCIES AL DOM
+    const dom = {
+      globalScoreBadge: document.getElementById("globalScoreBadge"),
+      toggleTeacherBtn: document.getElementById("toggleTeacherBtn"),
+      audioManagerPanel: document.getElementById("audioManagerPanel"),
+      audioFilesInput: document.getElementById("audioFilesInput"),
+      exportHtmlBtn: document.getElementById("exportHtmlBtn"),
+      audioManagerSubtitle: document.getElementById("audioManagerSubtitle"),
+      audioSlotsBar: document.getElementById("audioSlotsBar"),
+      exerciseTabs: document.getElementById("exerciseTabs"),
+      checkAllBtn: document.getElementById("checkAllBtn"),
+      currentExerciseNumber: document.getElementById("currentExerciseNumber"),
+      currentExerciseTitle: document.getElementById("currentExerciseTitle"),
+      currentAudioStatus: document.getElementById("currentAudioStatus"),
+      playNormalBtn: document.getElementById("playNormalBtn"),
+      playSlowBtn: document.getElementById("playSlowBtn"),
+      slotAssignSelect: document.getElementById("slotAssignSelect"),
+      audioCurrentTime: document.getElementById("audioCurrentTime"),
+      audioTotalTime: document.getElementById("audioTotalTime"),
+      audioProgressTrack: document.getElementById("audioProgressTrack"),
+      audioProgressFill: document.getElementById("audioProgressFill"),
+      ipaInput: document.getElementById("ipaInput"),
+      backspaceBtn: document.getElementById("backspaceBtn"),
+      clearInputBtn: document.getElementById("clearInputBtn"),
+      checkBtn: document.getElementById("checkBtn"),
+      feedbackBox: document.getElementById("feedbackBox"),
+      ipaCategoryTabs: document.getElementById("ipaCategoryTabs"),
+      ipaSymbolTooltip: document.getElementById("ipaSymbolTooltip"),
+      ipaKeysContainer: document.getElementById("ipaKeysContainer"),
+      prevExerciseBtn: document.getElementById("prevExerciseBtn"),
+      nextExerciseBtn: document.getElementById("nextExerciseBtn"),
+      exerciseStepIndicator: document.getElementById("exerciseStepIndicator"),
+      globalSummaryPanel: document.getElementById("globalSummaryPanel"),
+      globalSummaryList: document.getElementById("globalSummaryList"),
+      closeSummaryBtn: document.getElementById("closeSummaryBtn"),
+      teacherConfirmPanel: document.getElementById("teacherConfirmPanel"),
+      cancelTeacherBtn: document.getElementById("cancelTeacherBtn"),
+      confirmTeacherBtn: document.getElementById("confirmTeacherBtn"),
+      teacherPanel: document.getElementById("teacherPanel"),
+      closeTeacherPanelBtn: document.getElementById("closeTeacherPanelBtn"),
+      teacherExercisesEditor: document.getElementById("teacherExercisesEditor"),
+      addExerciseBtn: document.getElementById("addExerciseBtn"),
+      saveTeacherChangesBtn: document.getElementById("saveTeacherChangesBtn"),
+      toastBanner: document.getElementById("toastBanner"),
+      hiddenAudioPlayer: document.getElementById("hiddenAudioPlayer")
+    };
+
+    // 5. FUNCIONS D'UTILITAT I INICIALITZACIÓ
+    function showToast(message) {
+      dom.toastBanner.textContent = message;
+      dom.toastBanner.classList.remove("hidden");
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+      }
+      toastTimer = setTimeout(function () {
+        dom.toastBanner.classList.add("hidden");
+      }, 3800);
+    }
+
+    function hasValidBrackets(rawText) {
+      if (!rawText) {
+        return false;
+      }
+      const trimmed = rawText.trim();
+      return /^\[[^\[\]\/]+\]$/.test(trimmed);
+    }
+
+    function hasPhonemicSlashes(rawText) {
+      if (!rawText) {
+        return false;
+      }
+      const trimmed = rawText.trim();
+      return /^\/[^\[\]\/]+\/$/.test(trimmed);
+    }
+
+    function normalizeInnerIpa(rawText) {
+      if (!rawText) {
+        return "";
+      }
+      return rawText
+        .trim()
+        .replace(/^\[+|\]+$/g, "")
+        .replace(/^\/+|\/+$/g, "")
+        .replace(/\s+/g, "")
+        .replace(/g/g, "ɡ")
+        .replace(/i\u032F/g, "j")
+        .replace(/u\u032F/g, "w")
+        .replace(/[\u0361\u035C\u032A\u031A|‖]/g, "")
+        .replace(/ˈ|ˌ|\./g, "");
+    }
+
+    function evaluateResponse(ex, rawUser) {
+      const trimmed = (rawUser || "").trim();
+      const validBrackets = hasValidBrackets(trimmed);
+      const usedSlashes = hasPhonemicSlashes(trimmed);
+      const innerNorm = normalizeInnerIpa(trimmed);
+      const normalizedAccepted = ex.accepted.map(normalizeInnerIpa);
+      const segmentsMatch = Boolean(innerNorm) && normalizedAccepted.indexOf(innerNorm) !== -1;
+      const isCorrect = validBrackets && segmentsMatch;
+
+      return {
+        trimmed: trimmed,
+        validBrackets: validBrackets,
+        usedSlashes: usedSlashes,
+        innerNorm: innerNorm,
+        segmentsMatch: segmentsMatch,
+        isCorrect: isCorrect
+      };
+    }
+
+    function formatTime(seconds) {
+      if (!isFinite(seconds) || seconds < 0) {
+        return "0:00";
+      }
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return mins + ":" + (secs < 10 ? "0" + secs : secs);
+    }
+
+    function isEmbeddedStudentMode() {
+      return Array.isArray(window.__EMBEDDED_EXERCISES__);
+    }
+
+    function initAppState() {
+      const embeddedMode = isEmbeddedStudentMode();
+      const sourceList = embeddedMode ? window.__EMBEDDED_EXERCISES__ : DEFAULT_EXERCISES;
+
+      exercises = sourceList.map(function (item, idx) {
+        return {
+          id: item.id || idx + 1,
+          fileHint: item.fileHint || "",
+          accepted: Array.isArray(item.accepted) ? item.accepted.slice() : [],
+          hint: item.hint || "",
+          audioUrl: item.audioDataUrl || "",
+          audioDataUrl: item.audioDataUrl || "",
+          poolIndex: item.audioDataUrl ? idx : -1
+        };
+      });
+
+      // En la versió amb els fitxers incrustats, s'eliminen l'opció de carregar fitxers i el Mode Professor
+      if (embeddedMode) {
+        if (dom.audioManagerPanel) {
+          dom.audioManagerPanel.remove();
+        }
+        if (dom.toggleTeacherBtn) {
+          dom.toggleTeacherBtn.remove();
+        }
+        if (dom.teacherConfirmPanel) {
+          dom.teacherConfirmPanel.remove();
+        }
+        if (dom.teacherPanel) {
+          dom.teacherPanel.remove();
+        }
+        if (dom.slotAssignSelect) {
+          dom.slotAssignSelect.remove();
+        }
+      }
+
+      exercises.forEach(function (ex) {
+        if (!userResponses[ex.id]) {
+          userResponses[ex.id] = { text: "", checked: false, isCorrect: false };
+        }
+      });
+    }
+
+    // 6. GESTIÓ D'ÀUDIOS LOCALS (sense revelar mai els noms reals)
+    function fileToBase64(file) {
+      return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function () {
+          resolve(reader.result);
+        };
+        reader.onerror = function () {
+          reject(new Error("No s'ha pogut llegir el fitxer"));
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function cleanFileKey(filename) {
+      return filename
+        .toLowerCase()
+        .replace(/\.[^/.]+$/, "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]/g, "");
+    }
+
+    async function handleAudioUpload(fileList) {
+      const files = Array.from(fileList || []);
+      if (files.length === 0) {
+        return;
+      }
+
+      uploadedAudioPool = [];
+      const cleanedKeys = [];
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const objectUrl = URL.createObjectURL(file);
+        let base64Url = "";
+        try {
+          base64Url = await fileToBase64(file);
+        } catch (err) {
+          base64Url = "";
+        }
+        uploadedAudioPool.push({
+          label: "Fitxer " + String.fromCharCode(65 + i),
+          url: objectUrl,
+          base64: base64Url
+        });
+        cleanedKeys.push(cleanFileKey(file.name));
+      }
+
+      const usedPoolIndices = {};
+
+      // Primera passada: emparellament silenciós per coincidència interna
+      exercises.forEach(function (ex) {
+        const hintKey = cleanFileKey(ex.fileHint || "");
+        if (!hintKey) {
+          return;
+        }
+        for (let i = 0; i < cleanedKeys.length; i++) {
+          if (!usedPoolIndices[i] && (cleanedKeys[i].indexOf(hintKey) !== -1 || hintKey.indexOf(cleanedKeys[i]) !== -1)) {
+            ex.poolIndex = i;
+            ex.audioUrl = uploadedAudioPool[i].url;
+            ex.audioDataUrl = uploadedAudioPool[i].base64;
+            usedPoolIndices[i] = true;
+            break;
+          }
+        }
+      });
+
+      // Segona passada: assignació seqüencial per als restants
+      let nextFree = 0;
+      exercises.forEach(function (ex) {
+        if (ex.poolIndex === -1 || !ex.audioUrl) {
+          while (nextFree < uploadedAudioPool.length && usedPoolIndices[nextFree]) {
+            nextFree++;
+          }
+          if (nextFree < uploadedAudioPool.length) {
+            ex.poolIndex = nextFree;
+            ex.audioUrl = uploadedAudioPool[nextFree].url;
+            ex.audioDataUrl = uploadedAudioPool[nextFree].base64;
+            usedPoolIndices[nextFree] = true;
+            nextFree++;
+          }
+        }
+      });
+
+      renderAll();
+      showToast("S'han carregat " + files.length + " fitxers d'àudio correctament.");
+    }
+
+    function playCurrentAudio(rate) {
+      const ex = exercises[currentIndex];
+      if (!ex || !ex.audioUrl) {
+        showToast("Carrega primer els fitxers d'àudio al panell superior per escoltar l'Àudio " + (currentIndex + 1) + ".");
+        return;
+      }
+
+      const player = dom.hiddenAudioPlayer;
+      if (player.src !== ex.audioUrl) {
+        player.src = ex.audioUrl;
+      }
+      player.playbackRate = rate;
+      player.currentTime = 0;
+      player.play().catch(function () {
+        showToast("No s'ha pogut reproduir l'àudio. Torna-ho a intentar.");
+      });
+    }
+
+    // 7. INSERCIÓ DE SÍMBOLS AFI AL CURSOR
+    function insertTextAtCursor(inputEl, textToInsert) {
+      const start = typeof inputEl.selectionStart === "number" ? inputEl.selectionStart : inputEl.value.length;
+      const end = typeof inputEl.selectionEnd === "number" ? inputEl.selectionEnd : inputEl.value.length;
+      const currentVal = inputEl.value;
+      inputEl.value = currentVal.slice(0, start) + textToInsert + currentVal.slice(end);
+      const newPos = start + textToInsert.length;
+      inputEl.focus();
+      inputEl.setSelectionRange(newPos, newPos);
+      saveCurrentInputToState();
+    }
+
+    function saveCurrentInputToState() {
+      const ex = exercises[currentIndex];
+      if (!ex) {
+        return;
+      }
+      if (!userResponses[ex.id]) {
+        userResponses[ex.id] = { text: "", checked: false, isCorrect: false };
+      }
+      userResponses[ex.id].text = dom.ipaInput.value;
+    }
+
+    // 8. CORRECCIÓ I ANÀLISI DE SEGMENTS
+    function buildSegmentComparison(trimmedUser, innerNorm, targetNorm) {
+      const userChars = Array.from(innerNorm);
+      const targetChars = Array.from(targetNorm);
+      const maxLen = Math.max(userChars.length, targetChars.length);
+      const startsBracket = trimmedUser.indexOf("[") === 0;
+      const endsBracket = trimmedUser.length > 0 && trimmedUser.charAt(trimmedUser.length - 1) === "]";
+
+      let html = '<div class="flex flex-wrap items-center gap-1.5 mt-2">';
+
+      // Claudàtor d'obertura
+      if (startsBracket) {
+        html +=
+          '<span class="ipa-font inline-flex items-center justify-center min-w-[2rem] px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 text-base font-bold">[</span>';
+      } else {
+        html +=
+          '<span title="Falta el claudàtor d\'obertura [" class="ipa-font inline-flex items-center justify-center min-w-[2rem] px-2 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-300 text-sm font-bold">[?</span>';
+      }
+
+      for (let i = 0; i < maxLen; i++) {
+        const uCh = userChars[i];
+        const tCh = targetChars[i];
+        if (uCh && tCh && uCh === tCh) {
+          html +=
+            '<span class="ipa-font inline-flex items-center justify-center min-w-[2rem] px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 text-base font-bold">' +
+            uCh +
+            "</span>";
+        } else if (uCh) {
+          html +=
+            '<span class="ipa-font inline-flex items-center justify-center min-w-[2rem] px-2 py-1 rounded-lg bg-rose-100 text-rose-900 border border-rose-300 text-base font-bold line-through">' +
+            uCh +
+            "</span>";
+        } else {
+          html +=
+            '<span class="ipa-font inline-flex items-center justify-center min-w-[2rem] px-2 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-300 text-sm font-semibold">?</span>';
+        }
+      }
+
+      // Claudàtor de tancament
+      if (endsBracket) {
+        html +=
+          '<span class="ipa-font inline-flex items-center justify-center min-w-[2rem] px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 text-base font-bold">]</span>';
+      } else {
+        html +=
+          '<span title="Falta el claudàtor de tancament ]" class="ipa-font inline-flex items-center justify-center min-w-[2rem] px-2 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-300 text-sm font-bold">]?</span>';
+      }
+
+      html += "</div>";
+      return html;
+    }
+
+    function evaluateCurrentExercise() {
+      const ex = exercises[currentIndex];
+      if (!ex) {
+        return;
+      }
+      saveCurrentInputToState();
+
+      const rawUser = dom.ipaInput.value;
+      const evalRes = evaluateResponse(ex, rawUser);
+
+      if (!evalRes.innerNorm) {
+        showToast("Introdueix una transcripció AFI entre claudàtors [...] abans de comprovar.");
+        dom.ipaInput.focus();
+        return;
+      }
+
+      userResponses[ex.id] = {
+        text: rawUser,
+        checked: true,
+        isCorrect: evalRes.isCorrect
+      };
+
+      renderFeedbackBox(ex, evalRes);
+      renderExerciseTabs();
+      updateGlobalScoreBadge();
+    }
+
+    function renderFeedbackBox(ex, evalRes) {
+      dom.feedbackBox.classList.remove("hidden");
+
+      if (evalRes.isCorrect) {
+        dom.feedbackBox.className = "rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 sm:p-5 space-y-2";
+        const canonical = ex.accepted[0] ? "[" + normalizeInnerIpa(ex.accepted[0]) + "]" : "";
+        dom.feedbackBox.innerHTML =
+          '<div class="flex items-center gap-2 text-emerald-800 font-bold text-sm sm:text-base">' +
+          '<span class="w-6 h-6 rounded-full bg-emerald-600 text-white inline-flex items-center justify-center text-xs">✓</span>' +
+          "<span>Transcripció correcta!</span>" +
+          "</div>" +
+          '<p class="text-xs sm:text-sm text-emerald-900">La teva proposta <span class="ipa-font font-bold text-base">[' +
+          evalRes.innerNorm +
+          "]</span> coincideix amb la transcripció esperada " +
+          '<span class="ipa-font font-bold text-base">' +
+          canonical +
+          "</span>.</p>";
+      } else if (!evalRes.validBrackets && evalRes.segmentsMatch) {
+        dom.feedbackBox.className = "rounded-2xl border border-amber-300 bg-amber-50/90 p-4 sm:p-5 space-y-2.5";
+        const slashNote = evalRes.usedSlashes
+          ? "Has fet servir barres inclinades <code class=\"bg-white px-1.5 py-0.5 rounded border border-amber-200\">/.../</code> (pròpies de la transcripció fonològica), però "
+          : "";
+        dom.feedbackBox.innerHTML =
+          '<div class="flex items-center gap-2 text-amber-900 font-bold text-sm sm:text-base">' +
+          '<span class="w-6 h-6 rounded-full bg-amber-600 text-white inline-flex items-center justify-center text-xs">!</span>' +
+          "<span>Falten els claudàtors obligatoris [...]</span>" +
+          "</div>" +
+          '<p class="text-xs sm:text-sm text-amber-950">' +
+          slashNote +
+          "els símbols fonètics són correctes, però és obligatori tancar tota transcripció fonètica entre claudàtors <code class=\"bg-white px-1.5 py-0.5 rounded border border-amber-200 font-bold\">[...]</code>. Afegeix-los i torna-ho a comprovar.</p>";
+      } else {
+        dom.feedbackBox.className = "rounded-2xl border border-rose-200 bg-rose-50/80 p-4 sm:p-5 space-y-3";
+        const targetNorm = normalizeInnerIpa(ex.accepted[0] || "");
+        const segmentsHtml = buildSegmentComparison(evalRes.trimmed, evalRes.innerNorm, targetNorm);
+        const bracketWarningHtml = !evalRes.validBrackets
+          ? '<p class="text-xs sm:text-sm text-amber-900 bg-amber-50 rounded-xl p-3 border border-amber-200"><strong>Atenció als claudàtors:</strong> Recorda que és obligatori escriure tota transcripció fonètica entre claudàtors <code class="bg-white px-1 rounded font-bold">[...]</code>.</p>'
+          : "";
+        const hintText = ex.hint
+          ? '<p class="text-xs sm:text-sm text-slate-700 bg-white/80 rounded-xl p-3 border border-rose-200/70"><strong>Pista fonètica:</strong> ' +
+            ex.hint +
+            "</p>"
+          : "";
+
+        dom.feedbackBox.innerHTML =
+          '<div class="flex items-center justify-between gap-2">' +
+          '<div class="flex items-center gap-2 text-rose-800 font-bold text-sm sm:text-base">' +
+          '<span class="w-6 h-6 rounded-full bg-rose-600 text-white inline-flex items-center justify-center text-xs">✕</span>' +
+          "<span>Hi ha alguna diferència en la transcripció</span>" +
+          "</div>" +
+          '<button id="revealSolutionBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-800 hover:bg-rose-100 cursor-pointer">Mostra la solució</button>' +
+          "</div>" +
+          bracketWarningHtml +
+          '<div class="text-xs text-slate-600">Anàlisi segment a segment de la teva resposta:</div>' +
+          segmentsHtml +
+          hintText +
+          '<div id="revealedSolutionContainer" class="hidden pt-1 text-xs sm:text-sm text-slate-800"></div>';
+
+        const revealBtn = document.getElementById("revealSolutionBtn");
+        if (revealBtn) {
+          revealBtn.addEventListener("click", function () {
+            const container = document.getElementById("revealedSolutionContainer");
+            if (container) {
+              container.classList.remove("hidden");
+              const formattedAccepted = ex.accepted
+                .map(function (acc) {
+                  return "[" + normalizeInnerIpa(acc) + "]";
+                })
+                .join("  o  ");
+              container.innerHTML =
+                '<strong>Transcripció esperada:</strong> <span class="ipa-font font-bold text-base text-slate-900">' +
+                formattedAccepted +
+                "</span>";
+            }
+            revealBtn.classList.add("hidden");
+          });
+        }
+      }
+    }
+
+    // 9. RENDERITZACIÓ DE LA INTERFÍCIE D'EXERCICIS I TECLAT AFI
+    function renderAudioSlotsBar() {
+      if (!dom.audioSlotsBar || !document.body.contains(dom.audioSlotsBar)) {
+        return;
+      }
+      dom.audioSlotsBar.innerHTML = "";
+
+      exercises.forEach(function (ex, idx) {
+        const slotDiv = document.createElement("div");
+        const isLoaded = Boolean(ex.audioUrl);
+        slotDiv.className =
+          "px-3 py-2 rounded-xl border text-xs flex items-center justify-between gap-1.5 " +
+          (isLoaded
+            ? "bg-emerald-50/70 border-emerald-200 text-emerald-900"
+            : "bg-slate-50 border-slate-200 text-slate-500");
+
+        const assignedTag =
+          isLoaded && ex.poolIndex >= 0 && uploadedAudioPool[ex.poolIndex]
+            ? uploadedAudioPool[ex.poolIndex].label
+            : isLoaded
+            ? "Carregat"
+            : "Pendent";
+
+        slotDiv.innerHTML =
+          '<span class="font-semibold">Àudio ' +
+          (idx + 1) +
+          "</span>" +
+          '<span class="font-medium">' +
+          (isLoaded ? "✓ " + assignedTag : assignedTag) +
+          "</span>";
+        dom.audioSlotsBar.appendChild(slotDiv);
+      });
+    }
+
+    function renderExerciseTabs() {
+      if (!dom.exerciseTabs) {
+        return;
+      }
+      dom.exerciseTabs.innerHTML = "";
+
+      exercises.forEach(function (ex, idx) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isActive = idx === currentIndex;
+        const resp = userResponses[ex.id] || { checked: false, isCorrect: false };
+
+        let statusBadge = "";
+        if (resp.checked && resp.isCorrect) {
+          statusBadge = ' <span class="ml-1 text-emerald-500 font-bold">✓</span>';
+        } else if (resp.checked && !resp.isCorrect) {
+          statusBadge = ' <span class="ml-1 text-rose-500 font-bold">!</span>';
+        }
+
+        btn.className =
+          "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer " +
+          (isActive
+            ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+            : resp.checked && resp.isCorrect
+            ? "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
+            : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50");
+
+        btn.innerHTML = "Àudio " + (idx + 1) + (isActive ? "" : statusBadge);
+        btn.addEventListener("click", function () {
+          saveCurrentInputToState();
+          currentIndex = idx;
+          renderCurrentExercise();
+        });
+
+        dom.exerciseTabs.appendChild(btn);
+      });
+    }
+
+    function updateGlobalScoreBadge() {
+      if (!dom.globalScoreBadge) {
+        return;
+      }
+      let solvedCount = 0;
+      exercises.forEach(function (ex) {
+        if (userResponses[ex.id] && userResponses[ex.id].isCorrect) {
+          solvedCount++;
+        }
+      });
+      dom.globalScoreBadge.textContent = "Resolts: " + solvedCount + " / " + exercises.length;
+    }
+
+    function renderCurrentExercise() {
+      const ex = exercises[currentIndex];
+      if (!ex) {
+        return;
+      }
+
+      dom.currentExerciseNumber.textContent = String(currentIndex + 1);
+      dom.currentExerciseTitle.textContent = "Àudio " + (currentIndex + 1);
+      dom.currentAudioStatus.textContent = ex.audioUrl
+        ? "Àudio preparat · Prem Escolta per reproduir-lo"
+        : "Pendent de carregar el fitxer d'àudio";
+
+      // Reinicia el reproductor i la barra de progrés
+      dom.hiddenAudioPlayer.pause();
+      dom.audioCurrentTime.textContent = "0:00";
+      dom.audioTotalTime.textContent = "0:00";
+      dom.audioProgressFill.style.width = "0%";
+
+      // Selector d'assignació manual d'àudios carregats (només en mode edició)
+      if (dom.slotAssignSelect && document.body.contains(dom.slotAssignSelect)) {
+        if (uploadedAudioPool.length > 0) {
+          dom.slotAssignSelect.classList.remove("hidden");
+          dom.slotAssignSelect.innerHTML = '<option value="-1">-- Sense assignar --</option>';
+          uploadedAudioPool.forEach(function (poolItem, poolIdx) {
+            const opt = document.createElement("option");
+            opt.value = String(poolIdx);
+            opt.textContent = poolItem.label;
+            if (ex.poolIndex === poolIdx) {
+              opt.selected = true;
+            }
+            dom.slotAssignSelect.appendChild(opt);
+          });
+        } else {
+          dom.slotAssignSelect.classList.add("hidden");
+        }
+      }
+
+      // Restaura la resposta i l'estat de correcció de l'exercici actual
+      const currentResp = userResponses[ex.id] || { text: "", checked: false, isCorrect: false };
+      dom.ipaInput.value = currentResp.text || "";
+
+      if (currentResp.checked) {
+        const evalRes = evaluateResponse(ex, dom.ipaInput.value);
+        renderFeedbackBox(ex, evalRes);
+      } else {
+        dom.feedbackBox.classList.add("hidden");
+      }
+
+      dom.prevExerciseBtn.disabled = currentIndex === 0;
+      dom.nextExerciseBtn.disabled = currentIndex >= exercises.length - 1;
+      dom.exerciseStepIndicator.textContent =
+        "Exercici " + (currentIndex + 1) + " de " + exercises.length;
+
+      renderAudioSlotsBar();
+      renderExerciseTabs();
+      updateGlobalScoreBadge();
+    }
+
+    function createTableSymbolButton(item) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className =
+        "ipa-key ipa-font w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-white border border-indigo-200 hover:border-indigo-500 hover:bg-indigo-600 hover:text-white text-slate-900 text-base sm:text-lg font-bold shadow-xs inline-flex items-center justify-center mx-0.5 cursor-pointer";
+      btn.textContent = item.symbol;
+
+      const fullDesc =
+        item.type === "consonant"
+          ? "Consonant " + item.mode.toLowerCase() + " " + item.place.toLowerCase() + " " + item.voicing.toLowerCase() + " · Ex.: " + item.ex
+          : "Vocal " + item.height.toLowerCase() + ", " + item.backness.toLowerCase() + " i " + item.rounding.toLowerCase() + " · Ex.: " + item.ex;
+
+      btn.title = "[" + item.symbol + "] · " + fullDesc;
+
+      btn.addEventListener("mouseenter", function () {
+        dom.ipaSymbolTooltip.innerHTML =
+          '<span class="ipa-font font-bold text-indigo-700 mr-1.5">[' +
+          item.symbol +
+          "]</span> " +
+          fullDesc;
+      });
+
+      btn.addEventListener("click", function () {
+        insertTextAtCursor(dom.ipaInput, item.symbol);
+      });
+
+      return btn;
+    }
+
+    function renderIpaKeyboard() {
+      dom.ipaCategoryTabs.innerHTML = "";
+      KEYBOARD_FILTER_TABS.forEach(function (catName) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isActive = catName === activeCategory;
+        btn.className =
+          "px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer " +
+          (isActive
+            ? "bg-indigo-600 text-white shadow-sm"
+            : "bg-slate-100 text-slate-600 hover:bg-slate-200");
+        btn.textContent = catName;
+        btn.addEventListener("click", function () {
+          activeCategory = catName;
+          renderIpaKeyboard();
+        });
+        dom.ipaCategoryTabs.appendChild(btn);
+      });
+
+      dom.ipaKeysContainer.innerHTML = "";
+
+      // Barra superior de delimitadors obligatoris, suprasegmentals i diacrítics
+      const auxWrapper = document.createElement("div");
+      auxWrapper.className = "flex flex-wrap items-center gap-1.5 pb-2 border-b border-slate-200/80";
+
+      const auxLabel = document.createElement("span");
+      auxLabel.className = "text-[11px] font-semibold uppercase tracking-wider text-slate-500 mr-1";
+      auxLabel.textContent = "Delimitadors i diacrítics:";
+      auxWrapper.appendChild(auxLabel);
+
+      AUXILIARY_SYMBOLS.forEach(function (aux) {
+        const auxBtn = document.createElement("button");
+        auxBtn.type = "button";
+        const isBracket = aux.insert === "[" || aux.insert === "]";
+        auxBtn.className =
+          "ipa-key ipa-font h-8 sm:h-9 min-w-[2.1rem] px-2 rounded-lg border text-sm sm:text-base font-bold shadow-xs flex items-center justify-center cursor-pointer " +
+          (isBracket
+            ? "bg-indigo-50 border-indigo-300 text-indigo-800 hover:bg-indigo-600 hover:text-white"
+            : "bg-white border-slate-300 text-slate-800 hover:border-indigo-400 hover:bg-indigo-50");
+        auxBtn.textContent = aux.label;
+        auxBtn.title = aux.desc;
+
+        auxBtn.addEventListener("mouseenter", function () {
+          dom.ipaSymbolTooltip.innerHTML =
+            '<span class="ipa-font font-bold text-indigo-700 mr-1.5">' +
+            aux.label +
+            "</span> " +
+            aux.desc;
+        });
+
+        auxBtn.addEventListener("click", function () {
+          insertTextAtCursor(dom.ipaInput, aux.insert);
+        });
+
+        auxWrapper.appendChild(auxBtn);
+      });
+
+      dom.ipaKeysContainer.appendChild(auxWrapper);
+
+      // 1. TAULA DE CONSONANTS DEL CATALÀ
+      if (activeCategory === "Taules completes" || activeCategory === "Consonants") {
+        const consSection = document.createElement("div");
+        consSection.className = "space-y-1.5";
+
+        const consHeader = document.createElement("div");
+        consHeader.className = "flex flex-wrap items-center justify-between gap-1 px-0.5";
+        consHeader.innerHTML =
+          '<span class="text-xs font-bold uppercase tracking-wider text-slate-700">Consonants del català</span>' +
+          '<span class="text-[11px] text-slate-500">Dins de cada cel·la: esquerra = sorda · dreta = sonora</span>';
+        consSection.appendChild(consHeader);
+
+        const tableScroll = document.createElement("div");
+        tableScroll.className = "overflow-x-auto rounded-xl border border-slate-300 bg-white shadow-xs";
+
+        const table = document.createElement("table");
+        table.className = "w-full border-collapse text-xs sm:text-sm";
+
+        const thead = document.createElement("thead");
+        const headRow = document.createElement("tr");
+        headRow.className = "bg-slate-100 text-slate-700 border-b border-slate-300";
+
+        const cornerTh = document.createElement("th");
+        cornerTh.className = "p-2 text-left font-bold border-r border-slate-300 whitespace-nowrap bg-slate-100 sticky left-0 z-10";
+        cornerTh.textContent = "Mode \\ Lloc";
+        headRow.appendChild(cornerTh);
+
+        CONSONANT_PLACES.forEach(function (place) {
+          const th = document.createElement("th");
+          th.className = "p-2 font-semibold text-center border-r last:border-r-0 border-slate-200 whitespace-nowrap";
+          th.textContent = place;
+          headRow.appendChild(th);
+        });
+
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        CONSONANT_MODES.forEach(function (mode) {
+          const tr = document.createElement("tr");
+          tr.className = "border-b last:border-b-0 border-slate-200 hover:bg-slate-50/70";
+
+          const rowTh = document.createElement("th");
+          rowTh.className = "p-2 text-left font-semibold text-slate-700 bg-slate-50 border-r border-slate-300 whitespace-nowrap sticky left-0 z-10";
+          rowTh.textContent = mode;
+          tr.appendChild(rowTh);
+
+          CONSONANT_PLACES.forEach(function (place) {
+            const td = document.createElement("td");
+            td.className = "p-1.5 text-center border-r last:border-r-0 border-slate-200 whitespace-nowrap";
+
+            const matches = AFI_TABLE_SOUNDS.filter(function (s) {
+              return s.type === "consonant" && s.mode === mode && s.place === place;
+            });
+
+            matches.forEach(function (soundItem) {
+              td.appendChild(createTableSymbolButton(soundItem));
+            });
+
+            tr.appendChild(td);
+          });
+
+          tbody.appendChild(tr);
+        });
+
+        table.appendChild(tbody);
+        tableScroll.appendChild(table);
+        consSection.appendChild(tableScroll);
+        dom.ipaKeysContainer.appendChild(consSection);
+      }
+
+      // 2. TAULA DE VOCALS DEL CATALÀ
+      if (activeCategory === "Taules completes" || activeCategory === "Vocals") {
+        const vowSection = document.createElement("div");
+        vowSection.className = "space-y-1.5";
+
+        const vowHeader = document.createElement("div");
+        vowHeader.className = "text-xs font-bold uppercase tracking-wider text-slate-700 px-0.5";
+        vowHeader.textContent = "Vocals del català";
+        vowSection.appendChild(vowHeader);
+
+        const vowScroll = document.createElement("div");
+        vowScroll.className = "overflow-x-auto rounded-xl border border-slate-300 bg-white shadow-xs";
+
+        const vTable = document.createElement("table");
+        vTable.className = "w-full border-collapse text-xs sm:text-sm";
+
+        const vThead = document.createElement("thead");
+        const vHeadRow = document.createElement("tr");
+        vHeadRow.className = "bg-slate-100 text-slate-700 border-b border-slate-300";
+
+        const vCorner = document.createElement("th");
+        vCorner.className = "p-2 text-left font-bold border-r border-slate-300 whitespace-nowrap bg-slate-100";
+        vCorner.textContent = "Elevació \\ Anterioritat";
+        vHeadRow.appendChild(vCorner);
+
+        VOWEL_BACKNESS.forEach(function (backness) {
+          const th = document.createElement("th");
+          th.className = "p-2 font-semibold text-center border-r last:border-r-0 border-slate-200";
+          th.textContent = backness;
+          vHeadRow.appendChild(th);
+        });
+
+        vThead.appendChild(vHeadRow);
+        vTable.appendChild(vThead);
+
+        const vTbody = document.createElement("tbody");
+        VOWEL_HEIGHTS.forEach(function (height) {
+          const tr = document.createElement("tr");
+          tr.className = "border-b last:border-b-0 border-slate-200 hover:bg-slate-50/70";
+
+          const rowTh = document.createElement("th");
+          rowTh.className = "p-2 text-left font-semibold text-slate-700 bg-slate-50 border-r border-slate-300 whitespace-nowrap";
+          rowTh.textContent = height;
+          tr.appendChild(rowTh);
+
+          VOWEL_BACKNESS.forEach(function (backness) {
+            const td = document.createElement("td");
+            td.className = "p-1.5 text-center border-r last:border-r-0 border-slate-200";
+
+            const matches = AFI_TABLE_SOUNDS.filter(function (s) {
+              return s.type === "vocal" && s.height === height && s.backness === backness;
+            });
+
+            matches.forEach(function (soundItem) {
+              td.appendChild(createTableSymbolButton(soundItem));
+            });
+
+            tr.appendChild(td);
+          });
+
+          vTbody.appendChild(tr);
+        });
+
+        vTable.appendChild(vTbody);
+        vowScroll.appendChild(vTable);
+        vowSection.appendChild(vowScroll);
+        dom.ipaKeysContainer.appendChild(vowSection);
+      }
+    }
+
+    function renderAll() {
+      renderIpaKeyboard();
+      renderCurrentExercise();
+    }
+
+    // 10. MODE PROFESSOR I EXPORTACIÓ HTML AUTOCONTINGUT
+    function renderTeacherEditor() {
+      dom.teacherExercisesEditor.innerHTML = "";
+      exercises.forEach(function (ex, idx) {
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3";
+        card.innerHTML =
+          '<div class="flex items-center justify-between">' +
+          '<span class="text-sm font-bold text-indigo-900">Àudio ' +
+          (idx + 1) +
+          "</span>" +
+          (exercises.length > 1
+            ? '<button type="button" data-remove-idx="' +
+              idx +
+              '" class="text-xs text-rose-600 hover:underline cursor-pointer">Elimina ítem</button>'
+            : "") +
+          "</div>" +
+          '<div class="grid grid-cols-1 md:grid-cols-2 gap-3">' +
+          "<div>" +
+          '<label class="block text-xs font-semibold text-slate-700 mb-1">Transcripcions AFI acceptades (separades per comes)</label>' +
+          '<input type="text" data-field="accepted" data-idx="' +
+          idx +
+          '" value="' +
+          ex.accepted.join(", ") +
+          '" class="w-full ipa-font text-sm px-3 py-2 rounded-lg border border-slate-300 bg-white" />' +
+          "</div>" +
+          "<div>" +
+          '<label class="block text-xs font-semibold text-slate-700 mb-1">Pista fonètica (sense revelar la paraula)</label>' +
+          '<input type="text" data-field="hint" data-idx="' +
+          idx +
+          '" value="' +
+          (ex.hint || "").replace(/"/g, "&quot;") +
+          '" class="w-full text-xs px-3 py-2.5 rounded-lg border border-slate-300 bg-white" />' +
+          "</div>" +
+          "</div>";
+        dom.teacherExercisesEditor.appendChild(card);
+      });
+
+      dom.teacherExercisesEditor.querySelectorAll("[data-remove-idx]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const removeIdx = parseInt(btn.getAttribute("data-remove-idx"), 10);
+          exercises.splice(removeIdx, 1);
+          if (currentIndex >= exercises.length) {
+            currentIndex = Math.max(0, exercises.length - 1);
+          }
+          renderTeacherEditor();
+        });
+      });
+    }
+
+    function saveTeacherEditorChanges() {
+      const acceptedInputs = dom.teacherExercisesEditor.querySelectorAll('[data-field="accepted"]');
+      const hintInputs = dom.teacherExercisesEditor.querySelectorAll('[data-field="hint"]');
+
+      acceptedInputs.forEach(function (inp) {
+        const idx = parseInt(inp.getAttribute("data-idx"), 10);
+        if (exercises[idx]) {
+          const list = inp.value
+            .split(",")
+            .map(function (s) {
+              return s.trim();
+            })
+            .filter(Boolean);
+          if (list.length > 0) {
+            exercises[idx].accepted = list;
+          }
+        }
+      });
+
+      hintInputs.forEach(function (inp) {
+        const idx = parseInt(inp.getAttribute("data-idx"), 10);
+        if (exercises[idx]) {
+          exercises[idx].hint = inp.value.trim();
+        }
+      });
+
+      renderAll();
+      showToast("Canvis desats correctament.");
+    }
+
+    function exportStandaloneHtml() {
+      const hasAnyAudio = exercises.some(function (ex) {
+        return Boolean(ex.audioDataUrl);
+      });
+      if (!hasAnyAudio) {
+        showToast("Carrega primer els fitxers d'àudio abans d'exportar l'HTML.");
+        return;
+      }
+
+      const exercisesToEmbed = exercises.map(function (ex) {
+        return {
+          id: ex.id,
+          fileHint: "",
+          accepted: ex.accepted,
+          hint: ex.hint,
+          audioDataUrl: ex.audioDataUrl || ""
+        };
+      });
+
+      const docClone = document.documentElement.cloneNode(true);
+
+      // Elimina del fitxer exportat els controls de càrrega de fitxers i el Mode Professor
+      const idsToRemove = [
+        "#embeddedAudioDataScript",
+        "#audioManagerPanel",
+        "#toggleTeacherBtn",
+        "#teacherConfirmPanel",
+        "#teacherPanel",
+        "#slotAssignSelect"
+      ];
+      idsToRemove.forEach(function (selector) {
+        const el = docClone.querySelector(selector);
+        if (el) {
+          el.remove();
+        }
+      });
+
+      const dataScript = document.createElement("script");
+      dataScript.id = "embeddedAudioDataScript";
+      const closeScriptRegex = new RegExp("<" + "/script>", "gi");
+      const safeJson = JSON.stringify(exercisesToEmbed).replace(closeScriptRegex, "<\\/script>");
+      dataScript.textContent = "window.__EMBEDDED_EXERCISES__ = " + safeJson + ";";
+
+      const mainScript = docClone.querySelector("#appMainScript");
+      if (mainScript && mainScript.parentNode) {
+        mainScript.parentNode.insertBefore(dataScript, mainScript);
+      }
+
+      const finalHtml = "<!DOCTYPE html>\n" + docClone.outerHTML;
+      const blob = new Blob([finalHtml], { type: "text/html;charset=utf-8" });
+      const downloadUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = "dictat_fonetic_afi_catala.html";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(downloadUrl);
+
+      showToast("S'ha descarregat el fitxer HTML autocontingut amb els àudios incrustats.");
+    }
+
+    // 11. ESDEVENIMENTS
+    function bindEvents() {
+      if (dom.audioFilesInput) {
+        dom.audioFilesInput.addEventListener("change", function (e) {
+          handleAudioUpload(e.target.files);
+        });
+      }
+
+      if (dom.exportHtmlBtn) {
+        dom.exportHtmlBtn.addEventListener("click", exportStandaloneHtml);
+      }
+
+      dom.playNormalBtn.addEventListener("click", function () {
+        playCurrentAudio(1.0);
+      });
+
+      dom.playSlowBtn.addEventListener("click", function () {
+        playCurrentAudio(0.75);
+      });
+
+      if (dom.slotAssignSelect) {
+        dom.slotAssignSelect.addEventListener("change", function (e) {
+          const poolIdx = parseInt(e.target.value, 10);
+          const ex = exercises[currentIndex];
+          if (!ex) {
+            return;
+          }
+          if (poolIdx >= 0 && uploadedAudioPool[poolIdx]) {
+            ex.poolIndex = poolIdx;
+            ex.audioUrl = uploadedAudioPool[poolIdx].url;
+            ex.audioDataUrl = uploadedAudioPool[poolIdx].base64;
+          } else {
+            ex.poolIndex = -1;
+            ex.audioUrl = "";
+            ex.audioDataUrl = "";
+          }
+          renderCurrentExercise();
+        });
+      }
+
+      dom.hiddenAudioPlayer.addEventListener("timeupdate", function () {
+        const player = dom.hiddenAudioPlayer;
+        dom.audioCurrentTime.textContent = formatTime(player.currentTime);
+        dom.audioTotalTime.textContent = formatTime(player.duration);
+        if (player.duration > 0) {
+          const pct = Math.min(100, (player.currentTime / player.duration) * 100);
+          dom.audioProgressFill.style.width = pct + "%";
+        }
+      });
+
+      dom.hiddenAudioPlayer.addEventListener("ended", function () {
+        dom.audioProgressFill.style.width = "100%";
+      });
+
+      dom.audioProgressTrack.addEventListener("click", function (e) {
+        const player = dom.hiddenAudioPlayer;
+        if (!player.duration || !isFinite(player.duration)) {
+          return;
+        }
+        const rect = dom.audioProgressTrack.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        player.currentTime = ratio * player.duration;
+      });
+
+      dom.ipaInput.addEventListener("input", saveCurrentInputToState);
+
+      dom.ipaInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          evaluateCurrentExercise();
+        }
+      });
+
+      dom.backspaceBtn.addEventListener("click", function () {
+        const inputEl = dom.ipaInput;
+        const start = typeof inputEl.selectionStart === "number" ? inputEl.selectionStart : inputEl.value.length;
+        const end = typeof inputEl.selectionEnd === "number" ? inputEl.selectionEnd : inputEl.value.length;
+        if (start !== end) {
+          inputEl.value = inputEl.value.slice(0, start) + inputEl.value.slice(end);
+          inputEl.setSelectionRange(start, start);
+        } else if (start > 0) {
+          inputEl.value = inputEl.value.slice(0, start - 1) + inputEl.value.slice(start);
+          inputEl.setSelectionRange(start - 1, start - 1);
+        }
+        inputEl.focus();
+        saveCurrentInputToState();
+      });
+
+      dom.clearInputBtn.addEventListener("click", function () {
+        dom.ipaInput.value = "";
+        dom.ipaInput.focus();
+        saveCurrentInputToState();
+        dom.feedbackBox.classList.add("hidden");
+      });
+
+      dom.checkBtn.addEventListener("click", evaluateCurrentExercise);
+
+      dom.prevExerciseBtn.addEventListener("click", function () {
+        if (currentIndex > 0) {
+          saveCurrentInputToState();
+          currentIndex--;
+          renderCurrentExercise();
+        }
+      });
+
+      dom.nextExerciseBtn.addEventListener("click", function () {
+        if (currentIndex < exercises.length - 1) {
+          saveCurrentInputToState();
+          currentIndex++;
+          renderCurrentExercise();
+        }
+      });
+
+      dom.checkAllBtn.addEventListener("click", function () {
+        saveCurrentInputToState();
+        dom.globalSummaryList.innerHTML = "";
+        exercises.forEach(function (ex, idx) {
+          const resp = userResponses[ex.id] || { text: "" };
+          const evalRes = evaluateResponse(ex, resp.text);
+
+          if (evalRes.innerNorm) {
+            userResponses[ex.id] = { text: resp.text, checked: true, isCorrect: evalRes.isCorrect };
+          }
+
+          const card = document.createElement("div");
+          card.className =
+            "p-3.5 rounded-xl border text-xs flex items-center justify-between gap-2 " +
+            (evalRes.isCorrect
+              ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+              : evalRes.innerNorm
+              ? "bg-rose-50 border-rose-200 text-rose-900"
+              : "bg-slate-50 border-slate-200 text-slate-600");
+
+          const statusLabel = evalRes.isCorrect
+            ? "✓ Correcte"
+            : evalRes.innerNorm
+            ? !evalRes.validBrackets
+              ? "✕ Falten [...]"
+              : "✕ Revisa"
+            : "Pendent";
+
+          card.innerHTML =
+            '<div><div class="font-bold">Àudio ' +
+            (idx + 1) +
+            '</div><div class="ipa-font text-sm mt-0.5">' +
+            (evalRes.trimmed ? evalRes.trimmed : "Sense resposta") +
+            "</div></div>" +
+            '<span class="font-bold">' +
+            statusLabel +
+            "</span>";
+          dom.globalSummaryList.appendChild(card);
+        });
+
+        dom.globalSummaryPanel.classList.remove("hidden");
+        renderCurrentExercise();
+      });
+
+      dom.closeSummaryBtn.addEventListener("click", function () {
+        dom.globalSummaryPanel.classList.add("hidden");
+      });
+
+      if (dom.toggleTeacherBtn) {
+        dom.toggleTeacherBtn.addEventListener("click", function () {
+          if (dom.teacherPanel && !dom.teacherPanel.classList.contains("hidden")) {
+            dom.teacherPanel.classList.add("hidden");
+            return;
+          }
+          if (dom.teacherConfirmPanel) {
+            dom.teacherConfirmPanel.classList.remove("hidden");
+          }
+        });
+      }
+
+      if (dom.cancelTeacherBtn) {
+        dom.cancelTeacherBtn.addEventListener("click", function () {
+          dom.teacherConfirmPanel.classList.add("hidden");
+        });
+      }
+
+      if (dom.confirmTeacherBtn) {
+        dom.confirmTeacherBtn.addEventListener("click", function () {
+          dom.teacherConfirmPanel.classList.add("hidden");
+          renderTeacherEditor();
+          dom.teacherPanel.classList.remove("hidden");
+        });
+      }
+
+      if (dom.closeTeacherPanelBtn) {
+        dom.closeTeacherPanelBtn.addEventListener("click", function () {
+          dom.teacherPanel.classList.add("hidden");
+        });
+      }
+
+      if (dom.addExerciseBtn) {
+        dom.addExerciseBtn.addEventListener("click", function () {
+          const nextId = exercises.length + 1;
+          exercises.push({
+            id: nextId,
+            fileHint: "",
+            accepted: ["ə"],
+            hint: "",
+            audioUrl: "",
+            audioDataUrl: "",
+            poolIndex: -1
+          });
+          userResponses[nextId] = { text: "", checked: false, isCorrect: false };
+          renderTeacherEditor();
+          renderAll();
+        });
+      }
+
+      if (dom.saveTeacherChangesBtn) {
+        dom.saveTeacherChangesBtn.addEventListener("click", saveTeacherEditorChanges);
+      }
+    }
+
+    // 12. ARRANCA L'APLICACIÓ
+    function bootstrapApp() {
+      try {
+        initAppState();
+        bindEvents();
+        renderAll();
+      } catch (err) {
+        console.error("Error inicialitzant l'aplicació:", err);
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bootstrapApp);
+    } else {
+      bootstrapApp();
+    }
+  </script>
+</body>
+</html>

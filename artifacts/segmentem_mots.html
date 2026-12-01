@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eina de Tall de Morfemes</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 650px; margin: 40px auto; padding: 20px; background: #f4f6f8; }
+    .card { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    h2 { margin-top: 0; color: #2c3e50; font-size: 1.4rem; }
+    input[type="text"] { width: 100%; padding: 12px; border: 2px solid #cdf; border-radius: 8px; font-size: 1.1rem; box-sizing: border-box; outline: none; }
+    input[type="text"]:focus { border-color: #3182ce; }
+    .instructions { font-size: 0.9rem; color: #666; margin: 12px 0 20px 0; }
+    .word-container { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px; margin: 24px 0; min-height: 60px; background: #f8fafc; padding: 15px; border-radius: 8px; }
+    .letter { font-size: 2rem; font-weight: bold; font-family: monospace; color: #1a202c; }
+    .split-btn { background: #e2e8f0; border: none; border-radius: 4px; width: 24px; height: 36px; cursor: pointer; font-size: 1rem; color: #a0aec0; transition: all 0.2s; margin: 0 2px; }
+    .split-btn:hover { background: #cbd5e0; color: #4a5568; }
+    .split-btn.active { background: #e53e3e; color: white; font-weight: bold; }
+    .morphemes-list { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; justify-content: center; }
+    .morpheme-box { background: #ebf8ff; border: 2px solid #3182ce; padding: 10px 14px; border-radius: 8px; text-align: center; }
+    .morpheme-text { font-family: monospace; font-size: 1.4rem; font-weight: bold; color: #2b6cb0; display: block; margin-bottom: 6px; }
+    .morpheme-box select { font-size: 0.85rem; padding: 4px; border-radius: 4px; border: 1px solid #cbd5e0; background: white; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Segmentem mots en morfemes</h2>
+  <p class="instructions">Escriu una paraula. Després, fes clic als botons <code>|</code> per segmentar-la en morfemes.</p>
+  
+  <input type="text" id="wordInput" placeholder="Escriu una paraula aquí..." oninput="renderWord()" autocomplete="off">
+  
+  <div id="wordContainer" class="word-container"></div>
+  
+  <div id="morphemesSection" style="display:none;">
+    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+    <h3 style="font-size: 1.1rem; color: #4a5568;">Morfemes resultants:</h3>
+    <div id="morphemesList" class="morphemes-list"></div>
+  </div>
+</div>
+
+<script>
+  function renderWord() {
+    const input = document.getElementById('wordInput').value.trim();
+    const container = document.getElementById('wordContainer');
+    const section = document.getElementById('morphemesSection');
+    container.innerHTML = '';
+
+    if (!input) {
+      section.style.display = 'none';
+      return;
+    }
+
+    section.style.display = 'block';
+    const letters = Array.from(input);
+    
+    letters.forEach((char, index) => {
+      const letterSpan = document.createElement('span');
+      letterSpan.className = 'letter';
+      letterSpan.textContent = char;
+      container.appendChild(letterSpan);
+
+      if (index < letters.length - 1) {
+        const btn = document.createElement('button');
+        btn.className = 'split-btn';
+        btn.textContent = '|';
+        btn.onclick = () => {
+          btn.classList.toggle('active');
+          updateMorphemes(input);
+        };
+        container.appendChild(btn);
+      }
+    });
+
+    updateMorphemes(input);
+  }
+
+  function updateMorphemes(word) {
+    const buttons = document.querySelectorAll('.split-btn');
+    const list = document.getElementById('morphemesList');
+    list.innerHTML = '';
+
+    let currentSegment = '';
+    const segments = [];
+
+    Array.from(word).forEach((char, index) => {
+      currentSegment += char;
+      const btn = buttons[index];
+      if (btn && btn.classList.contains('active')) {
+        segments.push(currentSegment);
+        currentSegment = '';
+      }
+    });
+    if (currentSegment) segments.push(currentSegment);
+
+    segments.forEach(seg => {
+      const box = document.createElement('div');
+      box.className = 'morpheme-box';
+      box.innerHTML = `
+        <span class="morpheme-text">${seg}</span>
+        <select>
+          <option value="">-- Tipus --</option>
+          <option value="arrel">Arrel</option>
+          <option value="prefix">Prefix</option>
+          <option value="sufix">Sufix</option>
+        </select>
+      `;
+      list.appendChild(box);
+    });
+  }
+</script>
+
+</body>
+</html>

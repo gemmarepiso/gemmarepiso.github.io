@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AFI Interactiu del Català</title>
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --secondary: #3498db;
+      --accent: #e74c3c;
+      --bg: #f8f9fa;
+      --card-bg: #ffffff;
+      --border: #dee2e6;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg);
+      color: #333;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1, h2, h3 {
+      color: var(--primary);
+      text-align: center;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      background-color: #e9ecef;
+      color: var(--primary);
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .tab-btn.active {
+      background-color: var(--secondary);
+      color: white;
+    }
+
+    .tab-content {
+      display: none;
+      background: var(--card-bg);
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #f1f3f5;
+      color: var(--primary);
+    }
+
+    .symbol-btn {
+      display: inline-block;
+      width: 38px;
+      height: 38px;
+      line-height: 38px;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 6px;
+      background-color: #f8f9fa;
+      border: 1px solid var(--secondary);
+      color: var(--primary);
+      cursor: pointer;
+      margin: 2px;
+      transition: background 0.2s;
+    }
+
+    .symbol-btn:hover {
+      background-color: var(--secondary);
+      color: white;
+    }
+
+    /* Info Box */
+    .info-box {
+      margin-top: 20px;
+      padding: 15px 20px;
+      background-color: #e8f4f8;
+      border-left: 5px solid var(--secondary);
+      border-radius: 4px;
+      display: none;
+    }
+
+    /* Quiz Styling */
+    .quiz-card {
+      max-width: 600px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .prompt-box {
+      font-size: 22px;
+      font-weight: bold;
+      margin: 20px 0;
+      padding: 20px;
+      background: #f1f3f5;
+      border-radius: 8px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .select-group {
+      margin-bottom: 15px;
+      text-align: left;
+    }
+
+    .select-group label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 15px;
+    }
+
+    .action-btn {
+      padding: 12px 30px;
+      font-size: 16px;
+      font-weight: bold;
+      color: white;
+      background-color: var(--secondary);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+
+    .action-btn:hover {
+      background-color: #2980b9;
+    }
+
+    .feedback {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .correct { color: #27ae60; }
+    .incorrect { color: #c0392b; }
+
+    /* Repte d'1 Minut Styling */
+    .challenge-stats {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .timer-badge {
+      font-size: 28px;
+      font-weight: bold;
+      color: var(--accent);
+      background-color: #fceae8;
+      padding: 8px 20px;
+      border-radius: 20px;
+      display: inline-block;
+    }
+
+    .score-badge {
+      font-size: 24px;
+      font-weight: bold;
+      color: #27ae60;
+      background-color: #e8f8f0;
+      padding: 8px 20px;
+      border-radius: 20px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Taula interactiva i pràctica de l'AFI</h1>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('taula')">Taula AFI</button>
+    <button class="tab-btn" onclick="switchTab('practica-atributs')">Descripció de sons</button>
+    <button class="tab-btn" onclick="switchTab('troba-simbol')">Troba el símbol</button>
+    <button class="tab-btn" onclick="switchTab('repte-minut')">Repte d'1 minut ⏱️</button>
+  </div>
+
+  <!-- TAB 1: TAULA INTERACTIVA -->
+  <div id="taula" class="tab-content active">
+    <h2>Consonants del català</h2>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Mode \ Lloc</th>
+            <th>Bilabial</th>
+            <th>Labiodental</th>
+            <th>Dental</th>
+            <th>Alveolar</th>
+            <th>Postalveolar</th>
+            <th>Palatal</th>
+            <th>Velar</th>        
+          </tr>
+        </thead>
+        <tbody id="consonant-table-body">
+          <!-- Generat per JS -->
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Vocals del català</h2>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Elevació \ Anterioritat</th>
+            <th>Anterior</th>
+            <th>Central</th>
+            <th>Posterior</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Tancada</th>
+            <td><button class="symbol-btn" onclick="showInfo('i')">i</button></td>
+            <td></td>
+            <td><button class="symbol-btn" onclick="showInfo('u')">u</button></td>
+          </tr>
+          <tr>
+            <th>Mitjana-Tancada</th>
+            <td><button class="symbol-btn" onclick="showInfo('e')">e</button></td>
+            <td></td>
+            <td><button class="symbol-btn" onclick="showInfo('o')">o</button></td>
+          </tr>
+          <tr>
+            <th>Mitjana</th>
+            <td></td>
+            <td><button class="symbol-btn" onclick="showInfo('ə')">ə</button></td>
+            <td></td>
+          </tr>
+          <tr>
+            <th>Mitjana-Oberta</th>
+            <td><button class="symbol-btn" onclick="showInfo('ɛ')">ɛ</button></td>
+            <td></td>
+            <td><button class="symbol-btn" onclick="showInfo('ɔ')">ɔ</button></td>
+          </tr>
+          <tr>
+            <th>Oberta</th>
+            <td></td>
+            <td><button class="symbol-btn" onclick="showInfo('a')">a</button></td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="info-box" class="info-box">
+      <h3 id="info-title">Fes clic a qualsevol símbol per veure la seva descripció</h3>
+      <p id="info-desc"></p>
+      <p id="info-example"></p>
+    </div>
+  </div>
+
+  <!-- TAB 2: PRÀCTICA D'ATRIBUTS -->
+  <div id="practica-atributs" class="tab-content">
+    <div class="quiz-card">
+      <h2>Descripció de sons</h2>
+      <p>Selecciona les característiques articulatòries correctes per al següent so:</p>
+      <div id="attr-symbol" class="prompt-box">[ ? ]</div>
+
+      <div id="attr-form">
+        <!-- Controls dinàmics segons si és vocal o consonant -->
+      </div>
+
+      <button class="action-btn" onclick="checkAttrAnswer()">Comprova</button>
+      <button class="action-btn" style="background-color: #7f8c8d;" onclick="nextAttrQuestion()">Següent</button>
+      <div id="attr-feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: TROBA EL SÍMBOL -->
+  <div id="troba-simbol" class="tab-content">
+    <div class="quiz-card">
+      <h2>Troba el símbol que correspon a la descripció</h2>
+      <p>Quin símbol correspon a aquesta descripció articulatòria?</p>
+      <div id="symbol-desc-prompt" class="prompt-box">...</div>
+
+      <div id="symbol-options" class="options-grid">
+        <!-- Opcions generades per JS -->
+      </div>
+
+      <button class="action-btn" style="background-color: #7f8c8d; margin-top:25px;" onclick="nextFindSymbolQuestion()">Següent Pregunta</button>
+      <div id="symbol-feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: REPTE D'1 MINUT -->
+  <div id="repte-minut" class="tab-content">
+    <div class="quiz-card">
+      <h2>Repte d'1 Minut ⏱️</h2>
+      
+      <!-- Screen 1: Inici -->
+      <div id="challenge-start-screen">
+        <p style="font-size: 18px; margin: 25px 0; line-height: 1.5;">
+          Tens <strong>60 segons</strong> per encertar el màxim nombre de símbols fonètics possible segons la seva descripció articulatòria.
+        </p>
+        <button class="action-btn" style="font-size: 18px; padding: 15px 40px; background-color: #27ae60;" onclick="startChallenge()">Comença el Repte!</button>
+      </div>
+
+      <!-- Screen 2: Joc en curs -->
+      <div id="challenge-game-screen" style="display: none;">
+        <div class="challenge-stats">
+          <div id="challenge-timer" class="timer-badge">60s</div>
+          <div id="challenge-score" class="score-badge">Punts: 0</div>
+        </div>
+
+        <div id="challenge-prompt" class="prompt-box">...</div>
+
+        <div id="challenge-options" class="options-grid">
+          <!-- Opcions generades per JS -->
+        </div>
+      </div>
+
+      <!-- Screen 3: Fi de la partida -->
+      <div id="challenge-end-screen" style="display: none;">
+        <h3 style="font-size: 26px; color: var(--primary); margin-bottom: 10px;">Temps esgotat! 🎉</h3>
+        <p id="final-score" style="font-size: 22px; font-weight: bold; margin-top: 15px; color: var(--secondary);"></p>
+        <p id="final-accuracy" style="font-size: 18px; color: #555; margin-bottom: 25px;"></p>
+        <button class="action-btn" style="font-size: 18px; padding: 15px 40px;" onclick="startChallenge()">Torna-ho a intentar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Base de dades del sistema fonètic del català
+const database = [
+  // Consonants
+  { symbol: 'p', type: 'consonant', mode: 'Oclusiva', place: 'Bilabial', voicing: 'Sorda', ex: 'pare [ˈpa.ɾə]' },
+  { symbol: 'b', type: 'consonant', mode: 'Oclusiva', place: 'Bilabial', voicing: 'Sonora', ex: 'bol [ˈbɔl]' },
+  { symbol: 't', type: 'consonant', mode: 'Oclusiva', place: 'Dental', voicing: 'Sorda', ex: 'tossa [ˈto.sə]' },
+  { symbol: 'd', type: 'consonant', mode: 'Oclusiva', place: 'Dental', voicing: 'Sonora', ex: 'dau [ˈdaw]' },
+  { symbol: 'k', type: 'consonant', mode: 'Oclusiva', place: 'Velar', voicing: 'Sorda', ex: 'casa [ˈka.zə]' },
+  { symbol: 'g', type: 'consonant', mode: 'Oclusiva', place: 'Velar', voicing: 'Sonora', ex: 'gat [ˈgat]' },
+  
+  // Aproximants
+  { symbol: 'β', type: 'consonant', mode: 'Aproximant', place: 'Bilabial', voicing: 'Sonora', ex: 'roba [ˈrɔ.βə]' },
+  { symbol: 'ð', type: 'consonant', mode: 'Aproximant', place: 'Dental', voicing: 'Sonora', ex: 'cada [ˈka.ðə]' },
+  { symbol: 'ɣ', type: 'consonant', mode: 'Aproximant', place: 'Velar', voicing: 'Sonora', ex: 'aigua [ˈaj.ɣwə]' },
+
+  { symbol: 'm', type: 'consonant', mode: 'Nasal', place: 'Bilabial', voicing: 'Sonora', ex: 'mare [ˈma.ɾə]' },
+  { symbol: 'ɱ', type: 'consonant', mode: 'Nasal', place: 'Labiodental', voicing: 'Sonora', ex: 'amfibi [əɱˈfi.βi]' },
+  { symbol: 'n', type: 'consonant', mode: 'Nasal', place: 'Alveolar', voicing: 'Sonora', ex: 'neu [ˈnew]' },
+  { symbol: 'ɲ', type: 'consonant', mode: 'Nasal', place: 'Palatal', voicing: 'Sonora', ex: 'banya [ˈba.ɲə]' },
+  { symbol: 'ŋ', type: 'consonant', mode: 'Nasal', place: 'Velar', voicing: 'Sonora', ex: 'sang [ˈsaŋ]' },
+  { symbol: 'f', type: 'consonant', mode: 'Fricativa', place: 'Labiodental', voicing: 'Sorda', ex: 'foc [ˈfɔk]' },
+  { symbol: 'v', type: 'consonant', mode: 'Fricativa', place: 'Labiodental', voicing: 'Sonora', ex: 'vins [ˈvins] (valencià/balear)' },
+  { symbol: 's', type: 'consonant', mode: 'Fricativa', place: 'Alveolar', voicing: 'Sorda', ex: 'sac [ˈsak]' },
+  { symbol: 'z', type: 'consonant', mode: 'Fricativa', place: 'Alveolar', voicing: 'Sonora', ex: 'zero [ˈzɛ.ɾu]' },
+  { symbol: 'ʃ', type: 'consonant', mode: 'Fricativa', place: 'Postalveolar', voicing: 'Sorda', ex: 'caixa [ˈka.ʃə]' },
+  { symbol: 'ʒ', type: 'consonant', mode: 'Fricativa', place: 'Postalveolar', voicing: 'Sonora', ex: 'joc [ˈʒɔk]' },
+  { symbol: 't͡s', type: 'consonant', mode: 'Africada', place: 'Alveolar', voicing: 'Sorda', ex: 'pots [ˈpɔt͡s]' },
+  { symbol: 'd͡z', type: 'consonant', mode: 'Africada', place: 'Alveolar', voicing: 'Sonora', ex: 'dotze [ˈdod͡zə]' },
+  { symbol: 't͡ʃ', type: 'consonant', mode: 'Africada', place: 'Postalveolar', voicing: 'Sorda', ex: 'cotxe [ˈkot͡ʃə]' },
+  { symbol: 'd͡ʒ', type: 'consonant', mode: 'Africada', place: 'Postalveolar', voicing: 'Sonora', ex: 'metge [ˈmed͡ʒə]' },
+  { symbol: 'l', type: 'consonant', mode: 'Lateral', place: 'Alveolar', voicing: 'Sonora', ex: 'tela [ˈtɛlə]' },
+  { symbol: 'ʎ', type: 'consonant', mode: 'Lateral', place: 'Palatal', voicing: 'Sonora', ex: 'lloc [ˈʎɔk]' },
+  { symbol: 'ɾ', type: 'consonant', mode: 'Ròtica bategant', place: 'Alveolar', voicing: 'Sonora', ex: 'pare [ˈpa.ɾə]' },
+  { symbol: 'r', type: 'consonant', mode: 'Ròtica vibrant', place: 'Alveolar', voicing: 'Sonora', ex: 'rosa [ˈrɔzə]' },
+
+  // Semivocals / Semiconsonants
+  { symbol: 'j', type: 'consonant', mode: 'Semivocal', place: 'Palatal', voicing: 'Sonora', ex: 'reina [ˈrej.nə]' },
+  { symbol: 'w', type: 'consonant', mode: 'Semivocal', place: 'Velar', voicing: 'Sonora', ex: 'creu [ˈkɾɛw]' },
+
+  // Vocals
+  { symbol: 'i', type: 'vocal', height: 'Tancada', backness: 'Anterior', rounding: 'No arrodonida', ex: 'mina [ˈmi.nə]' },
+  { symbol: 'e', type: 'vocal', height: 'Mitjana-Tancada', backness: 'Anterior', rounding: 'No arrodonida', ex: 'tenda [ˈtendə]' },
+  { symbol: 'ɛ', type: 'vocal', height: 'Mitjana-Oberta', backness: 'Anterior', rounding: 'No arrodonida', ex: 'mel [ˈmɛl]' },
+  { symbol: 'a', type: 'vocal', height: 'Oberta', backness: 'Central', rounding: 'No arrodonida', ex: 'pala [ˈpa.lə]' },
+  { symbol: 'ə', type: 'vocal', height: 'Mitjana', backness: 'Central', rounding: 'No arrodonida', ex: 'pare [ˈpa.ɾə]' },
+  { symbol: 'ɔ', type: 'vocal', height: 'Mitjana-Oberta', backness: 'Posterior', rounding: 'Arrodonida', ex: 'foc [ˈfɔk]' },
+  { symbol: 'o', type: 'vocal', height: 'Mitjana-Tancada', backness: 'Posterior', rounding: 'Arrodonida', ex: 'sopa [ˈso.pə]' },
+  { symbol: 'u', type: 'vocal', height: 'Tancada', backness: 'Posterior', rounding: 'Arrodonida', ex: 'dura [ˈdu.ɾə]' }
+];
+
+const modes = ['Oclusiva', 'Aproximant', 'Nasal', 'Fricativa', 'Africada', 'Lateral', 'Ròtica bategant', 'Ròtica vibrant', 'Semivocal'];
+const places = ['Bilabial', 'Labiodental', 'Dental', 'Alveolar', 'Postalveolar', 'Palatal', 'Velar'];
+
+// Parelles i grups de candidats confusos/perillosos definits
+const confusablePairs = {
+  // Nasals
+  'm': ['ɱ', 'n'],
+  'ɱ': ['m', 'n'],
+  'n': ['m', 'ɲ', 'ŋ'],
+  'ɲ': ['n', 'ŋ'],
+  'ŋ': ['ɲ', 'n'],
+
+  // Oclusives sonores vs Aproximants
+  'b': ['β', 'p'],
+  'β': ['b', 'v'],
+  'd': ['ð', 't'],
+  'ð': ['d', 'z'],
+  'g': ['ɣ', 'k'],
+  'ɣ': ['g'],
+
+  // Oclusives sordes vs Sonores
+  'p': ['b'],
+  't': ['d'],
+  'k': ['g'],
+
+  // Africades sordes vs Sonores
+  't͡s': ['d͡z', 't͡ʃ'],
+  'd͡z': ['t͡s', 'd͡ʒ'],
+  't͡ʃ': ['d͡ʒ', 't͡s'],
+  'd͡ʒ': ['t͡ʃ', 'd͡z'],
+
+  // Fricatives sordes vs Sonores
+  's': ['z', 'ʃ'],
+  'z': ['s', 'ʒ'],
+  'ʃ': ['ʒ', 's'],
+  'ʒ': ['ʃ', 'z'],
+  'f': ['v'],
+  'v': ['f', 'β'],
+
+  // Ròtiques i Laterals
+  'r': ['ɾ'],
+  'ɾ': ['r'],
+  'l': ['ʎ'],
+  'ʎ': ['l'],
+
+  // Vocals confuses
+  'e': ['ɛ', 'ə'],
+  'ɛ': ['e', 'a'],
+  'a': ['ɛ', 'ə'],
+  'ə': ['e', 'ɛ', 'a'],
+  'o': ['ɔ', 'u'],
+  'ɔ': ['o', 'ə'],
+  'i': ['e', 'j'],
+  'u': ['o', 'w']
+};
+
+// Piles/baralles per garantir una distribució homogènia de les preguntes
+let attrDeck = [];
+let findDeck = [];
+let challengeDeck = [];
+
+function shuffle(array) {
+  let arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function getNextAttrItem() {
+  if (attrDeck.length === 0) {
+    attrDeck = shuffle(database);
+  }
+  return attrDeck.pop();
+}
+
+function getNextFindItem() {
+  if (findDeck.length === 0) {
+    findDeck = shuffle(database);
+  }
+  return findDeck.pop();
+}
+
+function getNextChallengeItem() {
+  if (challengeDeck.length === 0) {
+    challengeDeck = shuffle(database);
+  }
+  return challengeDeck.pop();
+}
+
+// Renderitzar Taula de Consonants Dinàmicament
+function renderConsonantTable() {
+  const tbody = document.getElementById('consonant-table-body');
+  tbody.innerHTML = '';
+
+  modes.forEach(mode => {
+    const row = document.createElement('tr');
+    const header = document.createElement('th');
+    header.textContent = mode;
+    row.appendChild(header);
+
+    places.forEach(place => {
+      const cell = document.createElement('td');
+      const items = database.filter(item => item.type === 'consonant' && item.mode === mode && item.place === place);
+      
+      items.forEach(item => {
+        const btn = document.createElement('button');
+        btn.className = 'symbol-btn';
+        btn.textContent = item.symbol;
+        btn.onclick = () => showInfo(item.symbol);
+        cell.appendChild(btn);
+      });
+      row.appendChild(cell);
+    });
+    tbody.appendChild(row);
+  });
+}
+
+// Canviar de Pestanya
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+  
+  event.target.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+
+  // Si sortim de la pestanya del repte, aturem el temporitzador
+  if (tabId !== 'repte-minut' && challengeTimer) {
+    clearInterval(challengeTimer);
+    challengeActive = false;
+  }
+
+  if(tabId === 'practica-atributs') nextAttrQuestion();
+  if(tabId === 'troba-simbol') nextFindSymbolQuestion();
+}
+
+// Mostrar informació del símbol clicat
+function showInfo(symbol) {
+  const item = database.find(d => d.symbol === symbol);
+  if(!item) return;
+
+  const box = document.getElementById('info-box');
+  const title = document.getElementById('info-title');
+  const desc = document.getElementById('info-desc');
+  const ex = document.getElementById('info-example');
+
+  box.style.display = 'block';
+  title.textContent = `Símbol: [${item.symbol}]`;
+  
+  if(item.type === 'consonant') {
+    desc.textContent = `Descripció: Consonant ${item.mode.toLowerCase()} ${item.place.toLowerCase()} ${item.voicing.toLowerCase()}.`;
+  } else {
+    desc.textContent = `Descripció: Vocal ${item.height.toLowerCase()}, ${item.backness.toLowerCase()} i ${item.rounding.toLowerCase()}.`;
+  }
+  
+  ex.textContent = `Exemple en català: ${item.ex}`;
+}
+
+// MÒDUL 2: PRÀCTICA D'ATRIBUTS
+let currentAttrItem = null;
+
+function nextAttrQuestion() {
+  document.getElementById('attr-feedback').textContent = '';
+  currentAttrItem = getNextAttrItem();
+  document.getElementById('attr-symbol').textContent = `[ ${currentAttrItem.symbol} ]`;
+
+  const container = document.getElementById('attr-form');
+  container.innerHTML = '';
+
+  if (currentAttrItem.type === 'consonant') {
+    container.innerHTML = `
+      <div class="select-group">
+        <label>Mode d'articulació:</label>
+        <select id="select-mode">
+          <option value="">--Selecciona--</option>
+          ${modes.map(m => `<option value="${m}">${m}</option>`).join('')}
+        </select>
+      </div>
+      <div class="select-group">
+        <label>Lloc d'articulació:</label>
+        <select id="select-place">
+          <option value="">--Selecciona--</option>
+          ${places.map(p => `<option value="${p}">${p}</option>`).join('')}
+        </select>
+      </div>
+      <div class="select-group">
+        <label>Sonoritat:</label>
+        <select id="select-voicing">
+          <option value="">--Selecciona--</option>
+          <option value="Sorda">Sorda</option>
+          <option value="Sonora">Sonora</option>
+        </select>
+      </div>
+    `;
+  } else {
+    container.innerHTML = `
+      <div class="select-group">
+        <label>Elevació Lingual:</label>
+        <select id="select-height">
+          <option value="">--Selecciona--</option>
+          <option value="Tancada">Tancada</option>
+          <option value="Mitjana-Tancada">Mitjana-Tancada</option>
+          <option value="Mitjana">Mitjana</option>
+          <option value="Mitjana-Oberta">Mitjana-Oberta</option>
+          <option value="Oberta">Oberta</option>
+        </select>
+      </div>
+      <div class="select-group">
+        <label>Anterioritat:</label>
+        <select id="select-backness">
+          <option value="">--Selecciona--</option>
+          <option value="Anterior">Anterior</option>
+          <option value="Central">Central</option>
+          <option value="Posterior">Posterior</option>
+        </select>
+      </div>
+      <div class="select-group">
+        <label>Arrodoniment:</label>
+        <select id="select-rounding">
+          <option value="">--Selecciona--</option>
+          <option value="Arrodonida">Arrodonida</option>
+          <option value="No arrodonida">No arrodonida</option>
+        </select>
+      </div>
+    `;
+  }
+}
+
+function checkAttrAnswer() {
+  const feedback = document.getElementById('attr-feedback');
+  let isCorrect = false;
+
+  if (currentAttrItem.type === 'consonant') {
+    const mode = document.getElementById('select-mode').value;
+    const place = document.getElementById('select-place').value;
+    const voicing = document.getElementById('select-voicing').value;
+
+    isCorrect = (mode === currentAttrItem.mode && place === currentAttrItem.place && voicing === currentAttrItem.voicing);
+  } else {
+    const height = document.getElementById('select-height').value;
+    const backness = document.getElementById('select-backness').value;
+    const rounding = document.getElementById('select-rounding').value;
+
+    isCorrect = (height === currentAttrItem.height && backness === currentAttrItem.backness && rounding === currentAttrItem.rounding);
+  }
+
+  if (isCorrect) {
+    feedback.textContent = "Correcte! Molt bé.";
+    feedback.className = "feedback correct";
+  } else {
+    feedback.textContent = "Incorrecte. Torna-ho a intentar!";
+    feedback.className = "feedback incorrect";
+  }
+}
+
+// MÒDUL 3: TROBA EL SÍMBOL
+let currentFindItem = null;
+
+function nextFindSymbolQuestion() {
+  document.getElementById('symbol-feedback').textContent = '';
+  currentFindItem = getNextFindItem();
+
+  const prompt = document.getElementById('symbol-desc-prompt');
+  if (currentFindItem.type === 'consonant') {
+    prompt.textContent = `${currentFindItem.mode} ${currentFindItem.place.toLowerCase()} ${currentFindItem.voicing.toLowerCase()}`;
+  } else {
+    prompt.textContent = `Vocal ${currentFindItem.height.toLowerCase()}, ${currentFindItem.backness.toLowerCase()} i ${currentFindItem.rounding.toLowerCase()}`;
+  }
+
+  let distractors = [];
+
+  const partners = confusablePairs[currentFindItem.symbol] || [];
+  if (partners.length > 0) {
+    const shuffledPartners = shuffle([...partners]);
+    shuffledPartners.forEach(pSymbol => {
+      if (distractors.length < 2) {
+        const item = database.find(d => d.symbol === pSymbol);
+        if (item && !distractors.some(d => d.symbol === item.symbol)) {
+          distractors.push(item);
+        }
+      }
+    });
+  }
+
+  const remainingCandidates = database.filter(d => 
+    d.type === currentFindItem.type && 
+    d.symbol !== currentFindItem.symbol &&
+    !distractors.some(dist => dist.symbol === d.symbol)
+  );
+
+  const neededRandom = 3 - distractors.length;
+  const shuffledRandom = shuffle(remainingCandidates).slice(0, neededRandom);
+
+  distractors = [...distractors, ...shuffledRandom];
+
+  const options = shuffle([...distractors, currentFindItem]);
+
+  const grid = document.getElementById('symbol-options');
+  grid.innerHTML = '';
+
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'symbol-btn';
+    btn.style.width = '100%';
+    btn.style.height = '50px';
+    btn.style.fontSize = '22px';
+    btn.textContent = `[ ${opt.symbol} ]`;
+    btn.onclick = () => checkFindSymbolAnswer(opt.symbol);
+    grid.appendChild(btn);
+  });
+}
+
+function checkFindSymbolAnswer(selectedSymbol) {
+  const feedback = document.getElementById('symbol-feedback');
+  if (selectedSymbol === currentFindItem.symbol) {
+    feedback.textContent = `Correcte! Correspon a [${currentFindItem.symbol}].`;
+    feedback.className = "feedback correct";
+  } else {
+    feedback.textContent = "Incorrecte, prova un altre símbol.";
+    feedback.className = "feedback incorrect";
+  }
+}
+
+// MÒDUL 4: REPTE D'1 MINUT
+let challengeTimer = null;
+let challengeTimeLeft = 60;
+let challengeScore = 0;
+let challengeTotal = 0;
+let challengeActive = false;
+let currentChallengeItem = null;
+
+function startChallenge() {
+  clearInterval(challengeTimer);
+  challengeTimeLeft = 60;
+  challengeScore = 0;
+  challengeTotal = 0;
+  challengeActive = true;
+
+  document.getElementById('challenge-start-screen').style.display = 'none';
+  document.getElementById('challenge-end-screen').style.display = 'none';
+  document.getElementById('challenge-game-screen').style.display = 'block';
+
+  document.getElementById('challenge-timer').textContent = challengeTimeLeft + 's';
+  document.getElementById('challenge-score').textContent = 'Punts: 0';
+
+  nextChallengeQuestion();
+
+  challengeTimer = setInterval(() => {
+    challengeTimeLeft--;
+    document.getElementById('challenge-timer').textContent = challengeTimeLeft + 's';
+    
+    if (challengeTimeLeft <= 0) {
+      endChallenge();
+    }
+  }, 1000);
+}
+
+function endChallenge() {
+  clearInterval(challengeTimer);
+  challengeActive = false;
+
+  document.getElementById('challenge-game-screen').style.display = 'none';
+  document.getElementById('challenge-end-screen').style.display = 'block';
+
+  document.getElementById('final-score').textContent = `Has aconseguit ${challengeScore} punts de ${challengeTotal} preguntes!`;
+  const accuracy = challengeTotal > 0 ? Math.round((challengeScore / challengeTotal) * 100) : 0;
+  document.getElementById('final-accuracy').textContent = `Precisió: ${accuracy}%`;
+}
+
+function nextChallengeQuestion() {
+  if (!challengeActive) return;
+
+  currentChallengeItem = getNextChallengeItem();
+
+  const prompt = document.getElementById('challenge-prompt');
+  if (currentChallengeItem.type === 'consonant') {
+    prompt.textContent = `${currentChallengeItem.mode} ${currentChallengeItem.place.toLowerCase()} ${currentChallengeItem.voicing.toLowerCase()}`;
+  } else {
+    prompt.textContent = `Vocal ${currentChallengeItem.height.toLowerCase()}, ${currentChallengeItem.backness.toLowerCase()} i ${currentChallengeItem.rounding.toLowerCase()}`;
+  }
+
+  let distractors = [];
+
+  const partners = confusablePairs[currentChallengeItem.symbol] || [];
+  if (partners.length > 0) {
+    const shuffledPartners = shuffle([...partners]);
+    shuffledPartners.forEach(pSymbol => {
+      if (distractors.length < 2) {
+        const item = database.find(d => d.symbol === pSymbol);
+        if (item && !distractors.some(d => d.symbol === item.symbol)) {
+          distractors.push(item);
+        }
+      }
+    });
+  }
+
+  const remainingCandidates = database.filter(d => 
+    d.type === currentChallengeItem.type && 
+    d.symbol !== currentChallengeItem.symbol &&
+    !distractors.some(dist => dist.symbol === d.symbol)
+  );
+
+  const neededRandom = 3 - distractors.length;
+  const shuffledRandom = shuffle(remainingCandidates).slice(0, neededRandom);
+
+  distractors = [...distractors, ...shuffledRandom];
+
+  const options = shuffle([...distractors, currentChallengeItem]);
+
+  const grid = document.getElementById('challenge-options');
+  grid.innerHTML = '';
+
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'symbol-btn';
+    btn.style.width = '100%';
+    btn.style.height = '50px';
+    btn.style.fontSize = '22px';
+    btn.textContent = `[ ${opt.symbol} ]`;
+    btn.onclick = () => answerChallengeQuestion(opt.symbol);
+    grid.appendChild(btn);
+  });
+}
+
+function answerChallengeQuestion(selectedSymbol) {
+  if (!challengeActive) return;
+
+  challengeTotal++;
+  if (selectedSymbol === currentChallengeItem.symbol) {
+    challengeScore++;
+  }
+
+  document.getElementById('challenge-score').textContent = `Punts: ${challengeScore}`;
+  nextChallengeQuestion();
+}
+
+// Inicialització
+renderConsonantTable();
+</script>
+
+</body>
+</html>
