@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trets distintius · Pràctica interactiva (Unitat 3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--garnet:#881337;--garnet-soft:#FFF1F2;--navy:#1E3A8A;--navy-soft:#EFF6FF;--emerald:#059669;--emerald-dark:#065F46;--emerald-soft:#ECFDF5;--amber:#D97706;--amber-soft:#FFFBEB;--bg:#F8FAFC;--surface:#FFFFFF;--border:#CBD5E1;--text:#1F2937;--muted:#64748B;--r:8px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans","Charis SIL","Doulos SIL","DejaVu Sans",sans-serif;font-feature-settings:"mark" 1,"mkmk" 1;background:var(--bg);color:var(--text);line-height:1.45;font-size:14px}
+header{background:var(--garnet);color:#fff;padding:12px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+header h1{margin:0;font-size:1.12rem;font-weight:800;letter-spacing:-0.01em}
+header .sub{font-size:0.78rem;color:#FDE68A;font-weight:600}
+.score-pill{background:rgba(255,255,255,0.16);border:1px solid #FBBF24;color:#FEF3C7;padding:4px 10px;border-radius:999px;font-size:0.78rem;font-weight:700}
+nav.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:10px 18px 0;background:#fff;border-bottom:2px solid var(--border)}
+.tab-btn{border:none;background:transparent;padding:8px 14px;font-family:inherit;font-size:0.86rem;font-weight:600;color:#475569;cursor:pointer;border-radius:6px 6px 0 0;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab-btn.active{background:var(--navy-soft);color:var(--navy);border-bottom-color:var(--navy)}
+main{max-width:1180px;margin:0 auto;padding:14px 18px 28px}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(15,23,42,0.05)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--border);background:#fff;color:var(--text);padding:6px 12px;border-radius:6px;font-family:inherit;font-size:0.82rem;font-weight:700;cursor:pointer;transition:0.12s}
+.btn:hover{background:#F1F5F9}
+.btn-primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn-primary:hover{background:#172554}
+.btn-emerald{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.btn-amber{background:var(--amber-soft);border-color:var(--amber);color:#92400E}
+.btn-garnet{background:var(--garnet);border-color:var(--garnet);color:#fff}
+.btn-sm{padding:4px 9px;font-size:0.77rem}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:0.74rem;font-weight:700;background:var(--navy-soft);color:var(--navy);border:1px solid #BFDBFE}
+.pill-g{background:var(--garnet-soft);color:var(--garnet);border-color:#FECDD3}
+.pill-e{background:var(--emerald-soft);color:var(--emerald-dark);border-color:#A7F3D0}
+.pill-a{background:var(--amber-soft);color:#92400E;border-color:#FDE68A}
+.feat-chip{display:inline-block;font-family:ui-monospace,Consolas,monospace;background:#EEF2FF;color:#3730A3;border:1px solid #C7D2FE;font-weight:700;padding:1px 6px;border-radius:4px;font-size:0.82rem;margin:1px 2px}
+.table-wrap{overflow-x:auto}
+table.ft{width:100%;min-width:740px;border-collapse:collapse;font-size:0.74rem;table-layout:fixed}
+table.ft th,table.ft td{border:1px solid #CBD5E1;text-align:center;padding:3px 1px;line-height:1.15}
+table.ft th{border-color:#334155;color:#fff;font-weight:700}
+table.ft th.seg{background:#F1F5F9;color:#0F172A;font-size:0.95rem;cursor:pointer;user-select:none;padding:4px 0}
+table.ft th.seg:hover{background:#E2E8F0}
+table.ft td.grp{width:24px;writing-mode:vertical-rl;transform:rotate(180deg);font-weight:800;font-size:0.68rem;letter-spacing:0.06em;text-transform:uppercase}
+table.ft td.grp-m{background:#DBEAFE;color:var(--navy)}
+table.ft td.grp-p{background:#FFE4E6;color:var(--garnet)}
+table.ft td.fname{width:92px;text-align:left;padding-left:6px;font-weight:700;background:#F8FAFC;color:#1E293B}
+table.ft td.pos{background:#DCFCE7;color:#065F46;font-weight:800}
+table.ft td.neg{background:#FFFFFF;color:#94A3B8}
+table.ft th.col-t,table.ft td.col-t{border-left:2px solid var(--amber)!important;border-right:2px solid var(--amber)!important}
+table.ft th.col-t{background:#FEF3C7!important;color:#92400E!important;border-top:2px solid var(--amber)!important}
+table.ft th.col-b{background:#DBEAFE!important;color:var(--navy)!important;border-top:2px solid var(--navy)!important;border-left:2px solid var(--navy)!important;border-right:2px solid var(--navy)!important}
+table.ft td.col-b{border-left:2px solid var(--navy)!important;border-right:2px solid var(--navy)!important}
+table.ft th.dim,table.ft td.dim{opacity:0.25}
+table.ft td.row-sh{background:#DBEAFE!important;color:var(--navy)!important;font-weight:800}
+table.ft tr.row-mix td:not(.grp){opacity:0.26}
+table.ft td.intruder{background:#FEE2E2!important;color:#B91C1C!important;font-weight:800}
+table.ft td.missing{background:#FEF3C7!important;color:#92400E!important;font-weight:800}
+table.ft td.okmatch{background:#A7F3D0!important;color:#064E3B!important;font-weight:800}
+table.ft td.row-diff{background:#FDE68A!important;color:#92400E!important;font-weight:800}
+table.ft td.stat{width:64px;font-size:0.69rem;font-weight:700;white-space:nowrap}
+table.ft td.stat-ok{background:var(--emerald);color:#fff}
+table.ft td.stat-bad{background:#FEE2E2;color:#991B1B}
+table.ft td.stat-sh{background:#DBEAFE;color:var(--navy)}
+.ctrl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:6px;margin-top:8px}
+.f-ctrl{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);border-radius:6px;padding:4px 8px;background:#fff;font-size:0.80rem}
+.f-ctrl.on-pos{border-color:var(--emerald);background:var(--emerald-soft)}
+.f-ctrl.on-neg{border-color:var(--navy);background:var(--navy-soft)}
+.tri{display:flex;gap:2px}
+.tri button{width:24px;height:22px;border:1px solid #CBD5E1;background:#F8FAFC;border-radius:4px;font-weight:800;cursor:pointer;font-size:0.78rem;padding:0;line-height:1}
+.tri button.sel-p{background:var(--emerald);color:#fff;border-color:var(--emerald)}
+.tri button.sel-n{background:var(--navy);color:#fff;border-color:var(--navy)}
+.feedback{margin-top:10px;padding:9px 12px;border-radius:6px;font-size:0.84rem;border-left:5px solid var(--border);background:#F8FAFC}
+.feedback.ok{background:var(--emerald-soft);border-left-color:var(--emerald);color:#064E3B}
+.feedback.warn{background:var(--amber-soft);border-left-color:var(--amber);color:#92400E}
+.feedback.err{background:var(--garnet-soft);border-left-color:#B91C1C;color:#7F1D1D}
+.opt-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px;margin-top:8px}
+.opt-btn{text-align:left;padding:8px 10px;border:1.5px solid var(--border);border-radius:6px;background:#fff;cursor:pointer;font-family:inherit;font-size:0.82rem;font-weight:600}
+.opt-btn:hover{border-color:var(--navy);background:var(--navy-soft)}
+.opt-btn.selected{border-color:var(--navy);background:var(--navy-soft);color:var(--navy)}
+.opt-btn.right{border-color:var(--emerald);background:var(--emerald-soft);color:#064E3B}
+.opt-btn.wrong{border-color:#B91C1C;background:var(--garnet-soft);color:#7F1D1D}
+.seg-big{display:inline-block;padding:2px 8px;margin:2px;border-radius:5px;background:var(--amber-soft);border:1.5px solid var(--amber);color:#92400E;font-weight:800;font-size:0.96rem}
+.seg-b{background:var(--navy-soft);border-color:var(--navy);color:var(--navy)}
+.progress-bar{height:6px;background:#E2E8F0;border-radius:999px;overflow:hidden;margin-top:6px}
+.progress-bar>div{height:100%;background:var(--emerald);transition:width 0.25s}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:700px){.grid-2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Laboratori de Trets Distintius (25 × 13)</h1>
+    <div class="sub">Unitat 3 · Regularitats fonològiques i al·lomorfia · UAB (105823)</div>
+  </div>
+  <div class="row">
+    <span class="score-pill" id="scoreBadge">Puntuació: 0</span>
+    <button class="btn btn-sm" onclick="resetAll()">Reinicia</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="p1">1. Pràctica: Caracterització mínima</button>
+  <button class="tab-btn" data-tab="p2">2. Pràctica: Parells i conjunts</button>
+  <button class="tab-btn" data-tab="exp">3. Explorador lliure (BFS)</button>
+</nav>
+
+<main>
+  <!-- TAB 1: CARACTERITZACIO MINIMA -->
+  <section id="tab-p1" class="panel active">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <span class="pill" id="c1Counter">Repte 1 / 12</span>
+          <span class="pill pill-a" id="c1DoneBadge">0 completats</span>
+        </div>
+        <div class="row">
+          <button class="btn btn-sm" onclick="moveC1(-1)">&larr; Anterior</button>
+          <button class="btn btn-sm" onclick="moveC1(1)">Següent &rarr;</button>
+        </div>
+      </div>
+      <div class="progress-bar"><div id="c1Progress" style="width:0%"></div></div>
+      <p style="margin:10px 0 6px;font-size:0.92rem">
+        <strong>Objectiu:</strong> Troba la <strong>caracterització mínima</strong> de la classe natural:
+        <strong id="c1Label" style="color:var(--garnet)"></strong>
+        &nbsp;<span id="c1TargetSegs"></span>
+      </p>
+      <div style="font-size:0.79rem;color:var(--muted)">
+        Marca <code>+</code> o <code>−</code> als trets de sota (o fes clic a les columnes per inspeccionar). La taula s'actualitza en temps real: <span style="color:#065F46;font-weight:700">verd</span> = objectiu cobert · <span style="color:#92400E;font-weight:700">ambre</span> = objectiu no inclòs · <span style="color:#B91C1C;font-weight:700">vermell</span> = intrús de fora.
+      </div>
+      <div class="ctrl-grid" id="c1Controls"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn btn-primary" onclick="checkC1()">Comprova la matriu</button>
+        <button class="btn btn-amber" onclick="hintC1()">Pista pas a pas (<span id="c1HintLvl">0</span>/2)</button>
+        <button class="btn" onclick="clearC1()">Esborra selecció</button>
+        <button class="btn btn-garnet" onclick="revealC1()">Mostra solució</button>
+      </div>
+      <div id="c1Feedback"></div>
+    </div>
+    <div class="card">
+      <div class="table-wrap" id="c1Table"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PARELLS I CONJUNTS -->
+  <section id="tab-p2" class="panel">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <span class="pill" id="c2Counter">Exercici 1 / 12</span>
+          <span class="pill pill-e" id="c2ScorePill">0 encerts</span>
+        </div>
+        <div class="row">
+          <button class="btn btn-sm" onclick="moveC2(-1)">&larr; Anterior</button>
+          <button class="btn btn-sm" onclick="moveC2(1)">Següent &rarr;</button>
+        </div>
+      </div>
+      <div class="progress-bar"><div id="c2Progress" style="width:0%"></div></div>
+      <div id="c2Prompt" style="margin:10px 0 6px;font-size:0.93rem"></div>
+      <div id="c2Options" class="opt-list"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn btn-primary" onclick="checkC2()">Comprova resposta</button>
+        <button class="btn btn-garnet" onclick="revealC2()">Revela i marca a la taula</button>
+      </div>
+      <div id="c2Feedback"></div>
+    </div>
+    <div class="card">
+      <div class="table-wrap" id="c2Table"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: EXPLORADOR LLIURE -->
+  <section id="tab-exp" class="panel">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <strong>Clica qualsevol segment a la taula per obtenir-ne la caracterització mínima exacta (BFS):</strong>
+        <button class="btn btn-sm" onclick="clearExp()">Neteja tot</button>
+      </div>
+      <div class="row" id="expPresets"></div>
+      <div id="expResult" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <div class="table-wrap" id="expTable"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const SEGS = ["i","e","a","o","u","j","w","l","r","m","n","ɲ","ŋ","p","b","t","d","k","g","f","v","s","z","ʃ","ʒ"];
+const FEATS = [
+  {id:"sil", grp:"Mode", name:"sil·làbic",   pos:["i","e","a","o","u"]},
+  {id:"con", grp:"Mode", name:"consonàntic", pos:["l","r","m","n","ɲ","ŋ","p","b","t","d","k","g","f","v","s","z","ʃ","ʒ"]},
+  {id:"snt", grp:"Mode", name:"sonant",      pos:["i","e","a","o","u","j","w","l","r","m","n","ɲ","ŋ"]},
+  {id:"nas", grp:"Mode", name:"nasal",       pos:["m","n","ɲ","ŋ"]},
+  {id:"cnt", grp:"Mode", name:"continu",     pos:["i","e","a","o","u","j","w","l","r","f","v","s","z","ʃ","ʒ"]},
+  {id:"lat", grp:"Mode", name:"lateral",     pos:["l"]},
+  {id:"son", grp:"Mode", name:"sonor",       pos:["i","e","a","o","u","j","w","l","r","m","n","ɲ","ŋ","b","d","g","v","z","ʒ"]},
+  {id:"bai", grp:"Punt", name:"baix",        pos:["a"]},
+  {id:"alt", grp:"Punt", name:"alt",         pos:["i","u","j","w","ɲ","ŋ","k","g","ʃ","ʒ"]},
+  {id:"lab", grp:"Punt", name:"labial",      pos:["o","u","w","m","p","b","f","v"]},
+  {id:"pst", grp:"Punt", name:"posterior",   pos:["a","o","u","w","ŋ","k","g"]},
+  {id:"ant", grp:"Punt", name:"anterior",    pos:["l","r","m","n","p","b","t","d","f","v","s","z"]},
+  {id:"cor", grp:"Punt", name:"coronal",     pos:["j","l","r","n","ɲ","t","d","s","z","ʃ","ʒ"]}
+];
+
+const CHALLENGES = [
+  {label:"Obstruents sordes (Ex. 2.5)", segs:["p","t","k","f","s","ʃ"]},
+  {label:"Nasals anteriors (Ex. 2.6)", segs:["m","n"]},
+  {label:"Vocals no altes (Ex. 2.6)", segs:["e","a","o"]},
+  {label:"Fricatives coronals / sibilants (Ex. 2.6)", segs:["s","z","ʃ","ʒ"]},
+  {label:"Vocals altes", segs:["i","u"]},
+  {label:"Obstruents sonores", segs:["b","d","g","v","z","ʒ"]},
+  {label:"Oclusives sordes", segs:["p","t","k"]},
+  {label:"Oclusives sonores", segs:["b","d","g"]},
+  {label:"Fricatives labiodentals", segs:["f","v"]},
+  {label:"Totes les nasals", segs:["m","n","ɲ","ŋ"]},
+  {label:"Vocals posteriors arrodonides", segs:["o","u"]},
+  {label:"Líquides", segs:["l","r"]}
+];
+
+const PAIR_EXERCISES = [
+  {kind:"pair", a:"p", b:"f", q:"Quin tret distingeix exactament <code>p</code> de <code>f</code> a la taula?", note:"p és oclusiva [−continu] i f és fricativa [+continu]."},
+  {kind:"pair", a:"i", b:"e", q:"Quin tret distingeix <code>i</code> de <code>e</code>?", note:"i és [+alt], e és [−alt]."},
+  {kind:"pair", a:"u", b:"o", q:"Quin tret distingeix <code>u</code> de <code>o</code>?", note:"u és [+alt], o és [−alt]."},
+  {kind:"pair", a:"ʃ", b:"ʒ", q:"Quin tret distingeix <code>ʃ</code> de <code>ʒ</code>?", note:"ʃ és [−sonor], ʒ és [+sonor]."},
+  {kind:"pair", a:"b", b:"m", q:"Quin(s) tret(s) distingeixen <code>b</code> de <code>m</code>? (Marca'ls tots)", note:"b és [−nasal, −sonant]; m és [+nasal, +sonant]."},
+  {kind:"pair", a:"s", b:"ʃ", q:"Quin(s) tret(s) distingeixen <code>s</code> de <code>ʃ</code>? (Marca'ls tots)", note:"s és [+anterior, −alt]; ʃ és [−anterior, +alt]."},
+  {kind:"pair", a:"ɲ", b:"ŋ", q:"Quin(s) tret(s) distingeixen <code>ɲ</code> de <code>ŋ</code>? (Marca'ls tots)", note:"ɲ és [+coronal, −posterior]; ŋ és [−coronal, +posterior]."},
+  {kind:"pair", a:"l", b:"r", q:"Quin tret distingeix <code>l</code> de <code>r</code>?", note:"l és [+lateral], r és [−lateral]."},
+  {kind:"set", setA:["e","i"], setB:["o","u"], q:"Quin conjunt de trets separa <strong>Conjunt A</strong> de <strong>Conjunt B</strong>?",
+    opts:["[−labial, −posterior] vs. [+labial, +posterior]","[+alt] vs. [−alt]","[+continu] vs. [−continu]","[+coronal] vs. [−coronal]"], ans:0,
+    note:"e i i són vocals anteriors no arrodonides; o i u són posteriors arrodonides."},
+  {kind:"set", setA:["p","t","k","s","f"], setB:["b","d","g","z","v"], q:"Quina propietat separa <strong>Conjunt A</strong> de <strong>Conjunt B</strong>?",
+    opts:["[+continu] vs. [−continu]","[−sonor] vs. [+sonor]","[+anterior] vs. [−anterior]","[+sonant] vs. [−sonant]"], ans:1,
+    note:"És l'oposició de sonoritat entre obstruents sordes i sonores."},
+  {kind:"set", setA:["p","b","m"], setB:["t","d","n","k","g","ŋ"], q:"Quin tret separa <strong>Conjunt A</strong> de <strong>Conjunt B</strong>?",
+    opts:["[+nasal] vs. [−nasal]","[+coronal] vs. [−coronal]","[+labial] vs. [−labial]","[+alt] vs. [−alt]"], ans:2,
+    note:"p, b, m comparteixen el punt d'articulació [+labial]."},
+  {kind:"set", setA:["p","t","k"], setB:["f","s","ʃ"], q:"Quin tret separa <strong>Conjunt A</strong> (oclusives) de <strong>Conjunt B</strong> (fricatives)?",
+    opts:["[−sonor] vs. [+sonor]","[−continu] vs. [+continu]","[+consonàntic] vs. [−consonàntic]","[+anterior] vs. [−anterior]"], ans:1,
+    note:"Les oclusives interrompen el pas de l'aire [−continu]; les fricatives són [+continu]."}
+];
+
+let c1Idx = 0, c1Sel = {}, c1Hint = 0, c1Done = new Set(), c1ShowSol = false;
+let c2Idx = 0, c2Ans = new Set(), c2Done = new Set(), c2Revealed = false;
+let expSet = new Set(["p","t","k","f","s","ʃ"]);
+let totalScore = 0;
+
+function hasFeat(f, s){ return f.pos.includes(s); }
+function fmtFeat(f, val){ return `[${val==="+"?"+":"−"}${f.name}]`; }
+
+function getShared(target){
+  const res = [];
+  for(const f of FEATS){
+    const allP = target.every(s => hasFeat(f,s));
+    const allN = target.every(s => !hasFeat(f,s));
+    if(allP || allN){
+      const val = allP ? "+" : "-";
+      const outsiders = SEGS.filter(s => !target.includes(s) && (val==="+" ? hasFeat(f,s) : !hasFeat(f,s)));
+      res.push({f, val, outsiders});
+    }
+  }
+  return res;
+}
+
+function solveBFS(target){
+  if(!target.length) return {ok:false, minSize:0, sols:[], shared:[]};
+  const shared = getShared(target);
+  const fullInter = SEGS.filter(s => shared.every(x => (x.val==="+" ? hasFeat(x.f,s) : !hasFeat(x.f,s))));
+  if(fullInter.length !== target.length) return {ok:false, minSize:0, sols:[], shared, extra:fullInter.filter(s=>!target.includes(s))};
+  const maxK = Math.min(shared.length, 5);
+  for(let k=1;k<=maxK;k++){
+    const sols = [];
+    const bt = (start, chosen) => {
+      if(chosen.length===k){
+        const matched = SEGS.filter(s => chosen.every(x => (x.val==="+" ? hasFeat(x.f,s) : !hasFeat(x.f,s))));
+        if(matched.length === target.length) sols.push(chosen.slice());
+        return;
+      }
+      for(let i=start;i<=shared.length-(k-chosen.length);i++){
+        chosen.push(shared[i]);
+        bt(i+1, chosen);
+        chosen.pop();
+      }
+    };
+    bt(0, []);
+    if(sols.length) return {ok:true, minSize:k, sols, shared};
+  }
+  return {ok:true, minSize:shared.length, sols:[shared], shared};
+}
+
+function buildTableHTML(opts){
+  const {target=[], setB=[], selectedFeats=null, sharedIds=null, mixIds=null, diffIds=null, showStat=false, clickable=false, onSegFn=""} = opts;
+  const matched = selectedFeats && Object.keys(selectedFeats).length
+    ? SEGS.filter(s => Object.entries(selectedFeats).every(([id,val]) => {
+        const f = FEATS.find(x=>x.id===id);
+        return val==="+" ? hasFeat(f,s) : !hasFeat(f,s);
+      }))
+    : null;
+  let h = '<table class="ft"><thead>';
+  h += `<tr><th colspan="2" rowspan="3" style="background:#0F172A">Trets</th>
+    <th colspan="5" rowspan="2" style="background:#1E3A8A">Vocals</th>
+    <th colspan="8" style="background:#065F46">Sonants</th>
+    <th colspan="12" style="background:#881337">Obstruents</th>${showStat?'<th rowspan="3" style="background:#0F172A;width:64px">Estat</th>':''}</tr>`;
+  h += `<tr><th colspan="2" style="background:#047857">Semiv.</th><th colspan="2" style="background:#059669">Líq.</th>
+    <th colspan="4" style="background:#047857">Nasals</th><th colspan="6" style="background:#9F1239">Oclus.</th><th colspan="6" style="background:#BE123C">Fricat.</th></tr><tr>`;
+  for(const s of SEGS){
+    let cls = "seg";
+    if(target.includes(s)) cls += " col-t";
+    else if(setB.includes(s)) cls += " col-b";
+    else if(target.length || setB.length) cls += " dim";
+    const click = clickable ? ` onclick="${onSegFn}('${s}')" title="Clica per seleccionar/treure ${s}"` : "";
+    h += `<th class="${cls}"${click}>${s}</th>`;
+  }
+  h += '</tr></thead><tbody>';
+  FEATS.forEach((f, idx) => {
+    const isSh = sharedIds && sharedIds.has(f.id);
+    const isMix = mixIds && mixIds.has(f.id);
+    const isDiff = diffIds && diffIds.has(f.id);
+    const isChosen = selectedFeats && selectedFeats[f.id];
+    h += `<tr class="${isMix?'row-mix':''}">`;
+    if(idx===0) h += '<td rowspan="7" class="grp grp-m">Mode</td>';
+    if(idx===7) h += '<td rowspan="6" class="grp grp-p">Punt</td>';
+    let fcls = "fname";
+    if(isSh) fcls += " row-sh";
+    else if(isDiff) fcls += " row-diff";
+    else if(isChosen) fcls += " row-sh";
+    h += `<td class="${fcls}">${f.name}</td>`;
+    for(const s of SEGS){
+      const p = hasFeat(f,s);
+      let cls = p ? "pos" : "neg";
+      const inT = target.includes(s);
+      const inB = setB.includes(s);
+      if(inT) cls += " col-t";
+      else if(inB) cls += " col-b";
+      if(matched){
+        const inM = matched.includes(s);
+        if(inT && inM && isChosen) cls += " okmatch";
+        else if(inT && !inM && isChosen) cls += " missing";
+        else if(!inT && inM && isChosen) cls += " intruder";
+        else if(!inT && !inB && !inM) cls += " dim";
+      } else if(isSh && inT){
+        cls += " row-sh";
+      } else if(isDiff && (inT||inB)){
+        cls += " row-diff";
+      } else if((target.length||setB.length) && !inT && !inB){
+        cls += " dim";
+      }
+      h += `<td class="${cls}">${p?'+':'−'}</td>`;
+    }
+    if(showStat){
+      if(target.length){
+        const allP = target.every(s=>hasFeat(f,s));
+        const allN = target.every(s=>!hasFeat(f,s));
+        if(allP || allN){
+          const val = allP ? "+" : "-";
+          const out = SEGS.filter(s=>!target.includes(s) && (val==="+"?hasFeat(f,s):!hasFeat(f,s))).length;
+          h += out===0 ? `<td class="stat stat-ok">★ 0 fora</td>` : `<td class="stat stat-bad">${out} fora</td>`;
+        } else {
+          h += `<td class="stat" style="color:#94A3B8">mixt</td>`;
+        }
+      } else {
+        h += `<td class="stat">—</td>`;
+      }
+    }
+    h += '</tr>';
+  });
+  h += '</tbody></table>';
+  return h;
+}
+
+/* ---- TAB 1 ---- */
+function renderC1(){
+  const ch = CHALLENGES[c1Idx];
+  document.getElementById("c1Counter").textContent = `Repte ${c1Idx+1} / ${CHALLENGES.length}`;
+  document.getElementById("c1DoneBadge").textContent = `${c1Done.size} completats`;
+  document.getElementById("c1Progress").style.width = `${(c1Done.size/CHALLENGES.length)*100}%`;
+  document.getElementById("c1Label").textContent = ch.label;
+  document.getElementById("c1TargetSegs").innerHTML = ch.segs.map(s=>`<span class="seg-big">${s}</span>`).join("");
+  document.getElementById("c1HintLvl").textContent = c1Hint;
+
+  const ctrl = document.getElementById("c1Controls");
+  ctrl.innerHTML = FEATS.map(f => {
+    const v = c1Sel[f.id] || "";
+    const cls = v==="+" ? "f-ctrl on-pos" : v==="-" ? "f-ctrl on-neg" : "f-ctrl";
+    return `<div class="${cls}"><span><strong>${f.name}</strong></span>
+      <span class="tri">
+        <button class="${v==='+'?'sel-p':''}" onclick="setC1Feat('${f.id}','+')">+</button>
+        <button class="${v==='-'?'sel-n':''}" onclick="setC1Feat('${f.id}','-')">−</button>
+      </span></div>`;
+  }).join("");
+
+  const sharedIds = new Set(), mixIds = new Set();
+  if(c1Hint>=1 || c1ShowSol){
+    for(const f of FEATS){
+      const allP = ch.segs.every(s=>hasFeat(f,s));
+      const allN = ch.segs.every(s=>!hasFeat(f,s));
+      if(allP||allN) sharedIds.add(f.id); else mixIds.add(f.id);
+    }
+  }
+  document.getElementById("c1Table").innerHTML = buildTableHTML({
+    target: ch.segs,
+    selectedFeats: c1Sel,
+    sharedIds: c1Hint>=1||c1ShowSol ? sharedIds : null,
+    mixIds: c1Hint>=1||c1ShowSol ? mixIds : null,
+    showStat: c1Hint>=2 || c1ShowSol
+  });
+}
+function setC1Feat(id, val){
+  if(c1Sel[id]===val) delete c1Sel[id]; else c1Sel[id]=val;
+  renderC1();
+}
+function clearC1(){ c1Sel={}; document.getElementById("c1Feedback").innerHTML=""; renderC1(); }
+function moveC1(d){
+  c1Idx = (c1Idx + d + CHALLENGES.length) % CHALLENGES.length;
+  c1Sel={}; c1Hint=0; c1ShowSol=false;
+  document.getElementById("c1Feedback").innerHTML="";
+  renderC1();
+}
+function hintC1(){
+  c1Hint = Math.min(2, c1Hint+1);
+  const ch = CHALLENGES[c1Idx];
+  const res = solveBFS(ch.segs);
+  const fb = document.getElementById("c1Feedback");
+  if(c1Hint===1){
+    fb.innerHTML = `<div class="feedback warn"><strong>Pista 1 (files coincidents):</strong> En blau veus els ${res.shared.length} trets que comparteix tot el conjunt; les files mixtes queden atenuades.</div>`;
+  } else {
+    fb.innerHTML = `<div class="feedback warn"><strong>Pista 2 (intrusos de fora):</strong> La columna dreta mostra quants sons aliens entren amb cada tret. La solució mínima necessita només <strong>${res.minSize} tret${res.minSize>1?'s':''}</strong>.</div>`;
+  }
+  renderC1();
+}
+function checkC1(){
+  const ch = CHALLENGES[c1Idx];
+  const keys = Object.keys(c1Sel);
+  const fb = document.getElementById("c1Feedback");
+  if(!keys.length){
+    fb.innerHTML = `<div class="feedback warn">Selecciona almenys un tret (<code>+</code> o <code>−</code>) abans de comprovar.</div>`;
+    return;
+  }
+  const matched = SEGS.filter(s => keys.every(id => {
+    const f = FEATS.find(x=>x.id===id);
+    return c1Sel[id]==="+" ? hasFeat(f,s) : !hasFeat(f,s);
+  }));
+  const missing = ch.segs.filter(s => !matched.includes(s));
+  const intruders = matched.filter(s => !ch.segs.includes(s));
+  const res = solveBFS(ch.segs);
+  if(missing.length===0 && intruders.length===0){
+    if(keys.length === res.minSize){
+      if(!c1Done.has(c1Idx)){ c1Done.add(c1Idx); totalScore += 2; updateScore(); }
+      fb.innerHTML = `<div class="feedback ok"><strong>Exacte i mínim!</strong> Amb <strong>${keys.length} tret${keys.length>1?'s':''}</strong> identifiques exactament <code>{${ch.segs.join(", ")}}</code> sense cap intrús ni redundància.</div>`;
+      renderC1();
+    } else {
+      const solsTxt = res.sols.slice(0,4).map(sol=>sol.map(x=>`<span class="feat-chip">${fmtFeat(x.f,x.val)}</span>`).join(" ")).join(" &nbsp;o bé&nbsp; ");
+      fb.innerHTML = `<div class="feedback warn"><strong>Correcte, però redundant!</strong> Selecciona exactament <code>{${ch.segs.join(", ")}}</code>, però fas servir <strong>${keys.length} trets</strong> i es pot fer amb només <strong>${res.minSize}</strong>. Prova d'eliminar-ne algun! (Ex. òptim: ${solsTxt})</div>`;
+    }
+  } else {
+    let msg = `<strong>Encara no coincideix:</strong> `;
+    if(missing.length) msg += `falten <code>{${missing.join(", ")}}</code> (revisa si has posat algun tret oposat al que tenen). `;
+    if(intruders.length) msg += `entren intrusos: <code>{${intruders.join(", ")}}</code> (cal afegir un tret que els exclogui).`;
+    fb.innerHTML = `<div class="feedback err">${msg}</div>`;
+  }
+}
+function revealC1(){
+  const ch = CHALLENGES[c1Idx];
+  const res = solveBFS(ch.segs);
+  c1ShowSol = true; c1Hint = 2;
+  c1Sel = {};
+  for(const x of res.sols[0]) c1Sel[x.f.id] = x.val;
+  const solsTxt = res.sols.map(sol=>sol.map(x=>`<span class="feat-chip">${fmtFeat(x.f,x.val)}</span>`).join(" ")).join(" &nbsp;·&nbsp; ");
+  document.getElementById("c1Feedback").innerHTML = `<div class="feedback ok"><strong>Solucions mínimes (${res.minSize} tret${res.minSize>1?'s':''}):</strong> ${solsTxt}</div>`;
+  renderC1();
+}
+
+/* ---- TAB 2 ---- */
+function renderC2(){
+  const ex = PAIR_EXERCISES[c2Idx];
+  document.getElementById("c2Counter").textContent = `Exercici ${c2Idx+1} / ${PAIR_EXERCISES.length}`;
+  document.getElementById("c2ScorePill").textContent = `${c2Done.size} encerts`;
+  document.getElementById("c2Progress").style.width = `${(c2Done.size/PAIR_EXERCISES.length)*100}%`;
+
+  const optsDiv = document.getElementById("c2Options");
+  if(ex.kind==="pair"){
+    document.getElementById("c2Prompt").innerHTML = `${ex.q} &nbsp; <span class="seg-big">${ex.a}</span> vs. <span class="seg-big seg-b">${ex.b}</span>`;
+    optsDiv.innerHTML = FEATS.map(f=>{
+      const sel = c2Ans.has(f.id);
+      const isDiff = hasFeat(f,ex.a)!==hasFeat(f,ex.b);
+      let cls = "opt-btn";
+      if(c2Revealed) cls += isDiff ? " right" : (sel ? " wrong" : "");
+      else if(sel) cls += " selected";
+      return `<button class="${cls}" onclick="toggleC2('${f.id}')">[±${f.name}]</button>`;
+    }).join("");
+    const diffIds = c2Revealed ? new Set(FEATS.filter(f=>hasFeat(f,ex.a)!==hasFeat(f,ex.b)).map(f=>f.id)) : null;
+    document.getElementById("c2Table").innerHTML = buildTableHTML({target:[ex.a], setB:[ex.b], diffIds});
+  } else {
+    document.getElementById("c2Prompt").innerHTML = `${ex.q}<div style="margin-top:5px"><strong>A:</strong> ${ex.setA.map(s=>`<span class="seg-big">${s}</span>`).join("")} &nbsp;&nbsp; <strong>B:</strong> ${ex.setB.map(s=>`<span class="seg-big seg-b">${s}</span>`).join("")}</div>`;
+    optsDiv.innerHTML = ex.opts.map((o,i)=>{
+      let cls = "opt-btn";
+      if(c2Revealed) cls += i===ex.ans ? " right" : (c2Ans.has(i) ? " wrong" : "");
+      else if(c2Ans.has(i)) cls += " selected";
+      return `<button class="${cls}" onclick="pickC2(${i})">${o}</button>`;
+    }).join("");
+    document.getElementById("c2Table").innerHTML = buildTableHTML({target:ex.setA, setB:ex.setB});
+  }
+}
+function toggleC2(id){ if(c2Revealed) return; if(c2Ans.has(id)) c2Ans.delete(id); else c2Ans.add(id); renderC2(); }
+function pickC2(i){ if(c2Revealed) return; c2Ans = new Set([i]); renderC2(); }
+function moveC2(d){
+  c2Idx = (c2Idx + d + PAIR_EXERCISES.length) % PAIR_EXERCISES.length;
+  c2Ans = new Set(); c2Revealed = false;
+  document.getElementById("c2Feedback").innerHTML="";
+  renderC2();
+}
+function checkC2(){
+  const ex = PAIR_EXERCISES[c2Idx];
+  const fb = document.getElementById("c2Feedback");
+  if(!c2Ans.size){ fb.innerHTML = `<div class="feedback warn">Marca una resposta abans de comprovar.</div>`; return; }
+  let ok = false;
+  if(ex.kind==="pair"){
+    const truth = FEATS.filter(f=>hasFeat(f,ex.a)!==hasFeat(f,ex.b)).map(f=>f.id);
+    ok = truth.length===c2Ans.size && truth.every(id=>c2Ans.has(id));
+  } else {
+    ok = c2Ans.has(ex.ans);
+  }
+  c2Revealed = true;
+  if(ok){
+    if(!c2Done.has(c2Idx)){ c2Done.add(c2Idx); totalScore += 1; updateScore(); }
+    fb.innerHTML = `<div class="feedback ok"><strong>Correcte!</strong> ${ex.note}</div>`;
+  } else {
+    fb.innerHTML = `<div class="feedback err"><strong>Revisa-ho a la taula:</strong> ${ex.note}</div>`;
+  }
+  renderC2();
+}
+function revealC2(){
+  const ex = PAIR_EXERCISES[c2Idx];
+  c2Revealed = true;
+  document.getElementById("c2Feedback").innerHTML = `<div class="feedback ok"><strong>Solució:</strong> ${ex.note}</div>`;
+  renderC2();
+}
+
+/* ---- TAB 3: EXPLORADOR ---- */
+const PRESETS = [
+  {name:"Vocals", s:["i","e","a","o","u"]},
+  {name:"Obstruents", s:["p","b","t","d","k","g","f","v","s","z","ʃ","ʒ"]},
+  {name:"Obstr. sordes", s:["p","t","k","f","s","ʃ"]},
+  {name:"Nasals", s:["m","n","ɲ","ŋ"]},
+  {name:"Fric. coronals", s:["s","z","ʃ","ʒ"]},
+  {name:"Ocl. sonores", s:["b","d","g"]}
+];
+function toggleExpSeg(s){
+  if(expSet.has(s)) expSet.delete(s); else expSet.add(s);
+  renderExp();
+}
+function setExpPreset(i){ expSet = new Set(PRESETS[i].s); renderExp(); }
+function clearExp(){ expSet = new Set(); renderExp(); }
+function renderExp(){
+  document.getElementById("expPresets").innerHTML = PRESETS.map((p,i)=>`<button class="btn btn-sm" onclick="setExpPreset(${i})">${p.name}</button>`).join("");
+  const target = SEGS.filter(s=>expSet.has(s));
+  const resDiv = document.getElementById("expResult");
+  if(!target.length){
+    resDiv.innerHTML = `<div class="feedback">Selecciona un o més segments fent clic a les capçaleres de la taula o amb un preset.</div>`;
+    document.getElementById("expTable").innerHTML = buildTableHTML({target:[], clickable:true, onSegFn:"toggleExpSeg"});
+    return;
+  }
+  const res = solveBFS(target);
+  const sharedIds = new Set(res.shared.map(x=>x.f.id));
+  const mixIds = new Set(FEATS.filter(f=>!sharedIds.has(f.id)).map(f=>f.id));
+  if(!res.ok){
+    resDiv.innerHTML = `<div class="feedback err"><strong>No és una classe natural</strong> sobre aquesta taula: tots els trets compartits (${res.shared.map(x=>fmtFeat(x.f,x.val)).join(", ")||"cap"}) també inclouen <code>{${res.extra.join(", ")}}</code>.</div>`;
+  } else {
+    const sols = res.sols.slice(0,5).map(sol=>sol.map(x=>`<span class="feat-chip">${fmtFeat(x.f,x.val)}</span>`).join(" ")).join(" &nbsp;·&nbsp; ");
+    const sh = res.shared.map(x=>`<span class="feat-chip" style="background:#F8FAFC;color:#334155">${fmtFeat(x.f,x.val)} <small>(${x.outsiders.length} fora)</small></span>`).join(" ");
+    resDiv.innerHTML = `<div class="feedback ok"><strong>Conjunt {${target.join(", ")}}:</strong> caracterització mínima (${res.minSize} tret${res.minSize>1?'s':''}): ${sols}<br><div style="margin-top:5px"><strong>Tots els trets compartits (${res.shared.length}):</strong> ${sh}</div></div>`;
+  }
+  document.getElementById("expTable").innerHTML = buildTableHTML({target, sharedIds, mixIds, showStat:true, clickable:true, onSegFn:"toggleExpSeg"});
+}
+
+function updateScore(){ document.getElementById("scoreBadge").textContent = `Puntuació: ${totalScore}`; }
+function resetAll(){
+  c1Idx=0; c1Sel={}; c1Hint=0; c1Done=new Set(); c1ShowSol=false;
+  c2Idx=0; c2Ans=new Set(); c2Done=new Set(); c2Revealed=false;
+  totalScore=0; updateScore();
+  document.getElementById("c1Feedback").innerHTML="";
+  document.getElementById("c2Feedback").innerHTML="";
+  renderC1(); renderC2(); renderExp();
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-"+btn.dataset.tab).classList.add("active");
+  });
+});
+
+renderC1(); renderC2(); renderExp();
+</script>
+</body>
+</html>
