@@ -1,0 +1,2277 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Constructor d'Arbres Morfològics — Unitat 4: Formació de mots</title>
+  <style>
+    /* ==========================================================================
+       VARIABLES DE DISSENY I ESTILS BASE
+       ========================================================================== */
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #172554;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ok-bg: #f0fdf4;
+      --ok-border: #bbf7d0;
+      --ok-text: #166534;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.88em;
+      background: var(--bg-subtle);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      color: var(--primary);
+    }
+
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.9rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    main {
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.15rem 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-soft {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background: #dbeafe;
+      border-color: #93c5fd;
+    }
+
+    .btn-danger {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+
+    .btn-sm {
+      padding: 0.32rem 0.65rem;
+      font-size: 0.78rem;
+    }
+
+    /* ==========================================================================
+       BANC D'EXEMPLES DEL TEMA 4 (LLISTA ÚNICA SENSE CLASSIFICAR)
+       ========================================================================== */
+    .examples-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .examples-header-row.is-collapsed {
+      margin-bottom: 0;
+    }
+
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .examples-grid.is-hidden {
+      display: none;
+    }
+
+    .example-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      width: 100%;
+      padding: 0.45rem 0.7rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+
+    .example-chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .example-chip.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .example-chip-top {
+      width: 100%;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+
+    .example-word {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+
+    .example-brackets-mini {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.72rem;
+      color: var(--primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 155px;
+    }
+
+    .example-tag {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.12rem;
+    }
+
+    /* ==========================================================================
+       BARRA DE NOTACIÓ DE CLAUDÀTORS SINCRONITZADA
+       ========================================================================== */
+    .bracket-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: stretch;
+    }
+
+    .bracket-input-wrap {
+      flex: 1;
+      min-width: 260px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .bracket-input {
+      width: 100%;
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      background: #ffffff;
+      transition: border-color 0.15s;
+    }
+
+    .bracket-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+    }
+
+    .bracket-input.has-error {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .bracket-feedback {
+      margin-top: 0.45rem;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .error-msg {
+      color: #b91c1c;
+      font-weight: 500;
+    }
+
+    .helper-hint {
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       ESPAI DE TREBALL: CONSTRUCCIÓ + LLENÇ SVG + INSPECTOR DE NODE
+       ========================================================================== */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 295px 1fr 340px;
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1240px) {
+      .workspace-grid {
+        grid-template-columns: 1fr 340px;
+      }
+      .builder-sidebar {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 880px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Llenç de l'arbre */
+    .canvas-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 460px;
+    }
+
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .toolbar-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .toolbar-label input[type="range"] {
+      width: 72px;
+      accent-color: var(--primary);
+    }
+
+    .svg-viewport {
+      flex: 1;
+      min-height: 360px;
+      background-color: #ffffff;
+      background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+      background-size: 18px 18px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      position: relative;
+    }
+
+    svg#tree-svg {
+      display: block;
+      max-width: none;
+      user-select: none;
+    }
+
+    /* Estils interactius dins l'SVG */
+    .tree-node-group {
+      cursor: pointer;
+    }
+
+    .tree-node-group:hover .node-hit-bg {
+      fill: #eff6ff;
+      stroke: #93c5fd;
+    }
+
+    .tree-node-group.selected .node-hit-bg {
+      fill: #dbeafe;
+      stroke: #1e3a8a;
+      stroke-width: 1.8px;
+    }
+
+    .canvas-legend {
+      margin-top: 0.65rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .legend-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .badge {
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.73rem;
+    }
+
+    .badge-n { background: #dcfce7; color: #15803d; }
+    .badge-v { background: #dbeafe; color: #1d4ed8; }
+    .badge-a { background: #fee2e2; color: #991b1b; }
+    .badge-adv { background: #ede9fe; color: #6d28d9; }
+    .badge-pref { background: #ccfbf1; color: #0f766e; }
+    .badge-dim { background: #ffedd5; color: #b45309; }
+    .badge-flex { background: #f1f5f9; color: #475569; }
+
+    /* ==========================================================================
+       PANELLS LATERALS (CONSTRUCCIÓ DE BAIX A DALT I INSPECTOR DE NODE)
+       ========================================================================== */
+    .inspector-section {
+      margin-bottom: 0.95rem;
+      padding-bottom: 0.95rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .inspector-section:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 0.38rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .sub-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+      line-height: 1.35;
+    }
+
+    .cat-pills-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.35rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .affix-pills-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.35rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .der-build-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.35rem;
+    }
+
+    .cat-btn {
+      padding: 0.38rem 0.25rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.12s;
+    }
+
+    .cat-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .cat-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .text-input {
+      flex: 1;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.12);
+    }
+
+    .struct-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+    }
+
+    .struct-actions-grid .btn {
+      justify-content: flex-start;
+      padding: 0.45rem 0.6rem;
+      font-size: 0.8rem;
+    }
+
+    .node-path-box {
+      background: var(--bg-subtle);
+      padding: 0.45rem 0.65rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* ==========================================================================
+       COMPROVADOR PEDAGÒGIC DE CRITERIS MORFOLÒGICS (TEMA 4)
+       ========================================================================== */
+    .diagnostics-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .diag-item {
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      font-size: 0.84rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+
+    .diag-item.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .diag-item.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .diag-icon {
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       MODAL DE SORTIDA LATEX I NOTIFICACIÓ TOAST
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 640px;
+      width: 100%;
+      padding: 1.35rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-color);
+    }
+
+    .code-area {
+      width: 100%;
+      height: 210px;
+      margin: 0.75rem 0;
+      padding: 0.75rem;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.83rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      resize: vertical;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 0.65rem 1.1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-card);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       CAPÇALERA I EINES D'EXPORTACIÓ
+       ======================================================================== -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="4" r="2.5"></circle>
+            <circle cx="6" cy="18" r="2.5"></circle>
+            <circle cx="18" cy="18" r="2.5"></circle>
+            <line x1="12" y1="6.5" x2="6" y2="15.5"></line>
+            <line x1="12" y1="6.5" x2="18" y2="15.5"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Constructor d'Arbres Morfològics</h1>
+          <p class="brand-subtitle">Unitat 4: Formació de mots (Derivació i Composició) &middot; Gramàtica Descriptiva i Normativa</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-soft" id="btn-copy-brackets" title="Copia la representació en claudàtors">
+          <span>[&hellip;]</span> Copia claudàtors
+        </button>
+        <button type="button" class="btn btn-soft" id="btn-show-latex" title="Genera el codi LaTeX per al paquet forest">
+          <span>\TeX</span> Codi LaTeX (forest)
+        </button>
+        <button type="button" class="btn" id="btn-export-svg" title="Descarrega l'arbre en format vectorial SVG">
+          Descarrega SVG
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-export-png" title="Descarrega l'arbre en imatge d'alta resolució PNG">
+          Descarrega PNG
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ======================================================================
+         SECCIÓ 1: BANC D'EXEMPLES DEL TEMA 4 (SENSE CLASSIFICAR)
+         ====================================================================== -->
+    <section class="card" aria-labelledby="examples-heading">
+      <div class="examples-header-row" id="examples-header-row">
+        <h2 class="card-title" id="examples-heading">Banc d'exemples del Tema 4</h2>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-sm" id="btn-toggle-examples" aria-expanded="true">Oculta exemples</button>
+        </div>
+      </div>
+      <div class="examples-grid" id="examples-grid">
+        <!-- Exemples generats per JS -->
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECCIÓ 2: NOTACIÓ DE CLAUDÀTORS SINCRONITZADA
+         ====================================================================== -->
+    <section class="card" aria-labelledby="brackets-heading">
+      <div class="card-header" style="margin-bottom: 0.65rem; padding-bottom: 0.5rem;">
+        <h2 class="card-title" id="brackets-heading">Notació de claudàtors etiquetats (sincronització bidireccional)</h2>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-sm" id="btn-insert-null" title="Insereix el morfema zero Ø al cursor">Insereix &Oslash;</button>
+          <button type="button" class="btn btn-sm" id="btn-new-tree" title="Comença un arbre nou des de zero">Arbre en blanc</button>
+        </div>
+      </div>
+
+      <div class="bracket-bar">
+        <div class="bracket-input-wrap">
+          <input
+            type="text"
+            id="bracket-input"
+            class="bracket-input"
+            aria-label="Expressió en claudàtors etiquetats"
+            spellcheck="false"
+            autocomplete="off"
+          />
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-parse-brackets">Genera arbre</button>
+      </div>
+
+      <div class="bracket-feedback">
+        <span id="bracket-status" class="helper-hint">
+          Convencions del curs: sufixos derivatius amb categoria lèxica (<code>[[net]A [edat]N]N</code>), diminutius binaris (<code>[[[german]N [et]suf.dim]N [a]suf. flex.]N</code>) i flexió externa (<code>suf. flex.</code>).
+        </span>
+        <span class="helper-hint">Fes clic sobre qualsevol node per editar-lo o adjuntar-hi afixos.</span>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECCIÓ 3: ESPAI DE TREBALL VISUAL (CONSTRUCCIÓ + SVG + INSPECTOR)
+         ====================================================================== -->
+    <div class="workspace-grid">
+      <!-- Barra lateral esquerra: Construcció ràpida de baix a dalt -->
+      <aside class="card builder-sidebar" aria-labelledby="builder-heading">
+        <div class="card-header">
+          <h2 class="card-title" id="builder-heading">Construcció ràpida (de baix a dalt)</h2>
+        </div>
+
+        <p class="sub-hint">
+          Afegeix un constituent nou sobre el node seleccionat (sempre en <strong>ramificació binària</strong>):
+        </p>
+
+        <!-- Bloc A: Sufix derivatiu (der.) -> categoria lèxica -->
+        <div class="inspector-section">
+          <label class="field-label">1. Sufix derivatiu (der.) &rarr; Categoria lèxica</label>
+          <p class="sub-hint">
+            Els sufixos derivatius no diminutius són el nucli i determinen la categoria del mot resultant (<code>[Base + [suf]X]X</code>):
+          </p>
+          <div class="der-build-grid">
+            <button type="button" class="btn btn-soft btn-sm" data-wrap-der="N" title="Adjunta un sufix nominalitzador [suf]N">+ [suf]N</button>
+            <button type="button" class="btn btn-soft btn-sm" data-wrap-der="V" title="Adjunta un sufix verbalitzador [suf]V">+ [suf]V</button>
+            <button type="button" class="btn btn-soft btn-sm" data-wrap-der="A" title="Adjunta un sufix adjectivador [suf]A">+ [suf]A</button>
+            <button type="button" class="btn btn-soft btn-sm" data-wrap-der="Adv" title="Adjunta un sufix adverbialitzador [suf]Adv">+ [suf]Adv</button>
+          </div>
+        </div>
+
+        <!-- Bloc B: Sufix diminutiu / apreciatiu -->
+        <div class="inspector-section">
+          <label class="field-label">2. Sufix diminutiu / apreciatiu (suf.dim)</label>
+          <p class="sub-hint">
+            Estructura binària que preserva la categoria de la base (<code>[Base + [morf]suf.dim]X</code>):
+          </p>
+          <button type="button" class="btn btn-soft" id="btn-wrap-dim" style="width: 100%;">
+            &rarr; Adjunta sufix diminutiu (<code>suf.dim</code>)
+          </button>
+        </div>
+
+        <!-- Bloc C: Sufix flexiu -->
+        <div class="inspector-section">
+          <label class="field-label">3. Sufix flexiu (suf. flex.)</label>
+          <p class="sub-hint">
+            Sempre extern a la derivació; preserva la categoria del radical (<code>[Radical + [morf]suf. flex.]X</code>):
+          </p>
+          <button type="button" class="btn" id="btn-wrap-flex" style="width: 100%;" title="Adjunta un sufix flexiu amb etiqueta suf. flex.">
+            &rarr; Adjunta sufix flexiu (<code>suf. flex.</code>)
+          </button>
+        </div>
+
+        <!-- Bloc D: Prefix derivatiu -->
+        <div class="inspector-section">
+          <label class="field-label">4. Prefix derivatiu (pref)</label>
+          <p class="sub-hint">
+            Adjunció binària a l'esquerra que preserva la categoria de la base (<code>[[morf]pref + Base]X</code>):
+          </p>
+          <button type="button" class="btn btn-soft" id="btn-wrap-prefix" style="width: 100%;">
+            &larr; Adjunta prefix derivatiu (<code>pref</code>)
+          </button>
+        </div>
+      </aside>
+
+      <!-- Llenç central de visualització SVG -->
+      <section class="card canvas-card" aria-labelledby="canvas-heading">
+        <div class="canvas-toolbar">
+          <h2 class="card-title" id="canvas-heading">Diagrama arbori de constituents</h2>
+
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-sm" id="btn-undo" disabled title="Desfés l'últim canvi">Desfés</button>
+            <button type="button" class="btn btn-sm" id="btn-redo" disabled title="Refés el canvi">Refés</button>
+            <button type="button" class="btn btn-sm" id="btn-reset-tree" title="Reinicia a l'exemple carregat">Reinicia</button>
+
+            <div class="toolbar-group" role="group" aria-label="Controls de zoom">
+              <button type="button" class="btn btn-sm" id="btn-zoom-out" title="Allunya el diagrama">&minus;</button>
+              <button type="button" class="btn btn-sm" id="btn-zoom-reset" title="Restableix el zoom al 100%">100%</button>
+              <button type="button" class="btn btn-sm" id="btn-zoom-in" title="Apropa el diagrama">+</button>
+            </div>
+
+            <label class="toolbar-label" title="Paleta cromàtica de les categories">
+              Estil:
+              <select id="opt-theme" class="btn btn-sm" style="padding: 0.25rem 0.45rem;">
+                <option value="slides" selected>Estil diapositives (Colors)</option>
+                <option value="mono">Monocrom (Exàmens)</option>
+              </select>
+            </label>
+
+            <label class="toolbar-label" title="Mostra o oculta la línia vertical entre l'etiqueta i el morfema">
+              <input type="checkbox" id="opt-leaf-lines" />
+              Línia a fulles
+            </label>
+
+            <label class="toolbar-label" title="Separació horitzontal entre fulles">
+              Amplada:
+              <input type="range" id="opt-hspace" min="65" max="150" value="96" />
+            </label>
+
+            <label class="toolbar-label" title="Alçada entre nivells de l'arbre">
+              Alçada:
+              <input type="range" id="opt-vspace" min="50" max="100" value="68" />
+            </label>
+          </div>
+        </div>
+
+        <div class="svg-viewport" id="svg-viewport">
+          <svg id="tree-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+
+        <div class="canvas-legend">
+          <div class="legend-badges">
+            <span class="badge badge-n">N (Nom)</span>
+            <span class="badge badge-a">A (Adjectiu)</span>
+            <span class="badge badge-v">V (Verb)</span>
+            <span class="badge badge-adv">Adv (Adverbi)</span>
+            <span class="badge badge-pref">pref</span>
+            <span class="badge badge-dim">suf.dim</span>
+            <span class="badge badge-flex">suf. flex.</span>
+          </div>
+          <span id="word-preview">Seqüència terminal: <strong>mar + in + er</strong></span>
+        </div>
+      </section>
+
+      <!-- Panell d'edició del node seleccionat (dreta) -->
+      <aside class="card" aria-labelledby="inspector-heading">
+        <div class="card-header">
+          <h2 class="card-title" id="inspector-heading">Inspector del node seleccionat</h2>
+          <span id="node-type-badge" class="badge badge-n">Node intern</span>
+        </div>
+
+        <div class="node-path-box">
+          <span id="node-summary">Categoria: <strong>N</strong></span>
+          <span id="node-depth-info">Node arrel</span>
+        </div>
+
+        <!-- 1. Categories lèxiques (arrels, radicals i sufixos derivatius no diminutius) -->
+        <div class="inspector-section">
+          <label class="field-label">1. Categories lèxiques (arrels i sufixos der.)</label>
+          <p class="sub-hint">
+            Els sufixos derivatius no diminutius porten la seva categoria lèxica (mai <code>suf</code>):
+          </p>
+          <div class="cat-pills-grid" id="cat-pills-grid">
+            <button type="button" class="cat-btn" data-cat="N">N</button>
+            <button type="button" class="cat-btn" data-cat="V">V</button>
+            <button type="button" class="cat-btn" data-cat="A">A</button>
+            <button type="button" class="cat-btn" data-cat="Adv">Adv</button>
+            <button type="button" class="cat-btn" data-cat="Loc">Loc</button>
+          </div>
+
+          <label class="field-label" style="margin-top: 0.65rem;">2. Afixos funcionals / no categorials</label>
+          <div class="affix-pills-grid" id="affix-pills-grid">
+            <button type="button" class="cat-btn" data-cat="pref">pref (prefix der.)</button>
+            <button type="button" class="cat-btn" data-cat="suf.dim">suf.dim (diminutiu)</button>
+            <button type="button" class="cat-btn" data-cat="suf. flex." style="grid-column: 1 / -1;">suf. flex. (sufix flexiu)</button>
+          </div>
+
+          <div class="input-row">
+            <input type="text" id="edit-node-label" class="text-input" placeholder="Etiqueta del node..." aria-label="Etiqueta del node" />
+          </div>
+        </div>
+
+        <!-- 2. Text del morfema (només si és fulla terminal) -->
+        <div class="inspector-section" id="leaf-text-section">
+          <label class="field-label" for="edit-leaf-text">3. Morfema terminal (fulla)</label>
+          <div class="input-row">
+            <input type="text" id="edit-leaf-text" class="text-input" placeholder="Ex.: mar, in, er, Ø..." />
+            <button type="button" class="btn btn-soft" id="btn-set-null" title="Assigna el morfema zero Ø">&Oslash;</button>
+          </div>
+        </div>
+
+        <!-- 3. Operacions estructurals binàries -->
+        <div class="inspector-section">
+          <label class="field-label">4. Edició de branques (binària)</label>
+          <div class="struct-actions-grid">
+            <button type="button" class="btn" id="btn-split-node" title="Bifurca aquesta fulla en dos constituents binaris">
+              &#9516; Bifurca en 2 fills
+            </button>
+            <button type="button" class="btn" id="btn-collapse-node" title="Converteix aquest subarbre en una fulla simple">
+              &#9650; Col·lapsa a fulla
+            </button>
+          </div>
+          <div style="margin-top: 0.5rem;">
+            <button type="button" class="btn btn-danger" id="btn-delete-node" style="width: 100%;">
+              Elimina aquest node
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ======================================================================
+         SECCIÓ 4: COMPROVADOR DE CRITERIS MORFOLÒGICS (TEMA 4)
+         ====================================================================== -->
+    <section class="card" aria-labelledby="diagnostics-heading">
+      <div class="card-header">
+        <h2 class="card-title" id="diagnostics-heading">Comprovador pedagògic de criteris morfològics (Tema 4)</h2>
+        <span class="helper-hint">Verificació en temps real de les convencions del curs</span>
+      </div>
+      <div class="diagnostics-list" id="diagnostics-list">
+        <!-- Diagnòstics generats per JS -->
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Eina docent per a l'anàlisi de l'estructura interna dels mots (Derivació, Composició i Flexió) &middot; Gramàtica Descriptiva i Normativa (UAB).
+  </footer>
+
+  <!-- ========================================================================
+       MODAL PER AL CODI LATEX (FOREST)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="latex-modal" role="dialog" aria-modal="true" aria-labelledby="latex-modal-title">
+    <div class="modal-box">
+      <div class="card-header">
+        <h3 class="card-title" id="latex-modal-title">Codi LaTeX per al paquet <code>forest</code></h3>
+        <button type="button" class="btn btn-sm" id="btn-close-latex">Tanca</button>
+      </div>
+      <p style="font-size: 0.84rem; color: var(--text-secondary);">
+        Inclou <code>\usepackage{forest}</code> al preàmbul del teu document LaTeX (exàmens, presentacions Beamer o apunts) i enganxa aquest codi:
+      </p>
+      <textarea id="latex-code-area" class="code-area" readonly></textarea>
+      <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+        <button type="button" class="btn" id="btn-close-latex-2">Cancel·la</button>
+        <button type="button" class="btn btn-primary" id="btn-copy-latex-confirm">Copia al porta-retalls</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificació emergent -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       1. BANC D'EXEMPLES DEL TEMA 4 (LLISTA ÚNICA SENSE CLASSIFICAR)
+       ========================================================================== */
+    const COURSE_EXAMPLES = [
+      { word: "netedat", tag: "Sufix nominalitzador: [A + [edat]N]N", brackets: "[[net]A [edat]N]N" },
+      { word: "mentider", tag: "Sufix adjectivador: [N + [er]A]A", brackets: "[[mentid]N [er]A]A" },
+      { word: "cavallers", tag: "Sufix nominalitzador + flexió externa", brackets: "[[[cavall]N [er]N]N [s]suf. flex.]N" },
+      { word: "entreacte", tag: "Prefix derivatiu nominal: [[entre]pref + N]N", brackets: "[[entre]pref [acte]N]N" },
+      { word: "mariner", tag: "Derivació N → A → N", brackets: "[[[mar]N [in]A]A [er]N]N" },
+      { word: "postverbal", tag: "Prefixació sobre base derivada", brackets: "[[post]pref [[verb]N [al]A]A]A" },
+      { word: "asimètrics", tag: "Prefix + suf. der. + flexió externa", brackets: "[[[a]pref [[simètr]N [ic]A]A]A [s]suf. flex.]A" },
+      { word: "globalització", tag: "Derivació múltiple N → A → V → N", brackets: "[[[[glob]N [al]A]A [itz-a]V]V [ció]N]N" },
+      { word: "inclassificable", tag: "Prefix in- adjuntat a l'adjectiu [classificable]A", brackets: "[[in]pref [[classific-a]V [ble]A]A]A" },
+      { word: "desclassificable", tag: "Prefix des- adjuntat al verb [classifica]V", brackets: "[[[des]pref [classific-a]V]V [ble]A]A" },
+      { word: "salar", tag: "Conversió N → V mitjançant [Ø]V", brackets: "[[sal]N [Ø]V]V" },
+      { word: "aclarir", tag: "Prefix + conversió A → V", brackets: "[[a]pref [[clar]A [Ø]V]V]V" },
+      { word: "tria", tag: "Conversió V → N mitjançant [Ø]N", brackets: "[[tri]V [Ø]N]N" },
+      { word: "germaneta", tag: "Estructura binària: diminutiu + flexió externa", brackets: "[[[german]N [et]suf.dim]N [a]suf. flex.]N" },
+      { word: "potet", tag: "Diminutiu nominal binari", brackets: "[[pot]N [et]suf.dim]N" },
+      { word: "rentaplats", tag: "Compost [V + N]N", brackets: "[[renta]V [plats]N]N" },
+      { word: "netejaparabrisa", tag: "Composició recursiva [V + [V + N]N]N", brackets: "[[neteja]V [[para]V [brisa]N]N]N" },
+      { word: "camacurt", tag: "Compost [N + A]A", brackets: "[[cama]N [curt]A]A" },
+      { word: "agredolços", tag: "Compost coordinatiu + flexió externa", brackets: "[[[agre]A [dolç]A]A [os]suf. flex.]A" }
+    ];
+
+    /* ==========================================================================
+       2. ESTAT DE L'APLICACIÓ I HISTORIAL (UNDO / REDO)
+       ========================================================================== */
+    let nextNodeId = 1;
+    function generateId() {
+      return "node_" + (nextNodeId++);
+    }
+
+    const INITIAL_EXAMPLE_BRACKETS = "[[[german]N [et]suf.dim]N [a]suf. flex.]N";
+
+    const state = {
+      root: null,
+      selectedId: null,
+      examplesVisible: true,
+      activeBrackets: INITIAL_EXAMPLE_BRACKETS,
+      lastLoadedBrackets: INITIAL_EXAMPLE_BRACKETS,
+      history: [],
+      future: [],
+      options: {
+        theme: "slides",      // 'slides' | 'mono'
+        showLeafLines: false, // per defecte false, com a les diapositives del curs
+        hSpace: 96,
+        vSpace: 68,
+        zoom: 1
+      }
+    };
+
+    function pushHistory() {
+      if (!state.root) return;
+      state.history.push(JSON.stringify({ root: state.root, selectedId: state.selectedId }));
+      if (state.history.length > 40) state.history.shift();
+      state.future = [];
+      updateUndoRedoButtons();
+    }
+
+    function undo() {
+      if (state.history.length === 0) return;
+      state.future.push(JSON.stringify({ root: state.root, selectedId: state.selectedId }));
+      const prev = JSON.parse(state.history.pop());
+      state.root = prev.root;
+      state.selectedId = prev.selectedId;
+      syncAllUI(true);
+      updateUndoRedoButtons();
+    }
+
+    function redo() {
+      if (state.future.length === 0) return;
+      state.history.push(JSON.stringify({ root: state.root, selectedId: state.selectedId }));
+      const next = JSON.parse(state.future.pop());
+      state.root = next.root;
+      state.selectedId = next.selectedId;
+      syncAllUI(true);
+      updateUndoRedoButtons();
+    }
+
+    function updateUndoRedoButtons() {
+      document.getElementById("btn-undo").disabled = state.history.length === 0;
+      document.getElementById("btn-redo").disabled = state.future.length === 0;
+    }
+
+    /* ==========================================================================
+       3. ANALITZADOR SINTÀCTIC (PARSER) I SERIALITZADOR DE CLAUDÀTORS
+       ========================================================================== */
+    function parseBracketNotation(input) {
+      const str = input.trim();
+      if (!str) throw new Error("L'expressió en claudàtors és buida.");
+
+      let pos = 0;
+
+      function skipWhitespace() {
+        while (pos < str.length && /\s/.test(str[pos])) pos++;
+      }
+
+      function parseLabel() {
+        skipWhitespace();
+        const rest = str.slice(pos);
+        const sufFlexMatch = rest.match(/^suf\.\s*flex\.?/i);
+        if (sufFlexMatch) {
+          pos += sufFlexMatch[0].length;
+          return sufFlexMatch[0].trim();
+        }
+        const start = pos;
+        let parenDepth = 0;
+        while (pos < str.length) {
+          const ch = str[pos];
+          if (ch === "(") parenDepth++;
+          else if (ch === ")" && parenDepth > 0) parenDepth--;
+          else if (parenDepth === 0 && (ch === "[" || ch === "]" || /\s/.test(ch))) {
+            break;
+          }
+          pos++;
+        }
+        return str.slice(start, pos).trim();
+      }
+
+      function parseTextToken() {
+        skipWhitespace();
+        const start = pos;
+        while (pos < str.length && str[pos] !== "[" && str[pos] !== "]") {
+          pos++;
+        }
+        return str.slice(start, pos).trim();
+      }
+
+      function parseNode() {
+        skipWhitespace();
+        if (str[pos] !== "[") {
+          throw new Error(`S'esperava '[' a la posició ${pos + 1}.`);
+        }
+        pos++; // consume '['
+        skipWhitespace();
+
+        const children = [];
+        let bareText = "";
+
+        while (pos < str.length && str[pos] !== "]") {
+          skipWhitespace();
+          if (str[pos] === "[") {
+            children.push(parseNode());
+          } else {
+            const txt = parseTextToken();
+            if (txt) {
+              bareText = bareText ? bareText + " " + txt : txt;
+            }
+          }
+          skipWhitespace();
+        }
+
+        if (pos >= str.length || str[pos] !== "]") {
+          throw new Error("Falta un claudàtor de tancament ']'.");
+        }
+        pos++; // consume ']'
+
+        const label = parseLabel() || "X";
+
+        if (children.length === 0) {
+          return {
+            id: generateId(),
+            label: label,
+            text: bareText || "morf",
+            children: []
+          };
+        } else {
+          if (bareText) {
+            children.push({
+              id: generateId(),
+              label: label,
+              text: bareText,
+              children: []
+            });
+          }
+          return {
+            id: generateId(),
+            label: label,
+            text: "",
+            children: children
+          };
+        }
+      }
+
+      const root = parseNode();
+      skipWhitespace();
+      if (pos < str.length) {
+        throw new Error(`Caràcters inesperats al final de l'expressió: «${str.slice(pos)}»`);
+      }
+      return root;
+    }
+
+    function treeToBrackets(node) {
+      if (!node) return "";
+      if (!node.children || node.children.length === 0) {
+        return `[${node.text}]${node.label}`;
+      }
+      const inner = node.children.map(treeToBrackets).join(" ");
+      return `[${inner}]${node.label}`;
+    }
+
+    function getLeafWords(node) {
+      if (!node) return [];
+      if (!node.children || node.children.length === 0) {
+        return [node.text];
+      }
+      return node.children.flatMap(getLeafWords);
+    }
+
+    /* ==========================================================================
+       4. CÀLCUL DE GEOMETRIA I RENDERITZACIÓ VECTORIAL SVG (ESTIL DIAPOSITIVES)
+       ========================================================================== */
+    function computeTreeLayout(root, hSpace, vSpace) {
+      let leafIndex = 0;
+
+      function assignCoordinates(node, depth) {
+        node._depth = depth;
+        if (!node.children || node.children.length === 0) {
+          node._x = leafIndex * hSpace;
+          node._y = depth * vSpace;
+          leafIndex++;
+        } else {
+          node.children.forEach(child => assignCoordinates(child, depth + 1));
+          const firstX = node.children[0]._x;
+          const lastX = node.children[node.children.length - 1]._x;
+          node._x = (firstX + lastX) / 2;
+          node._y = depth * vSpace;
+        }
+      }
+
+      assignCoordinates(root, 0);
+
+      let maxDepth = 0;
+      let maxX = 0;
+      function traverse(n) {
+        if (n._depth > maxDepth) maxDepth = n._depth;
+        if (n._x > maxX) maxX = n._x;
+        if (n.children) n.children.forEach(traverse);
+      }
+      traverse(root);
+
+      return { maxDepth, maxX, leafCount: leafIndex };
+    }
+
+    function getSlideCategoryStyle(label) {
+      if (state.options.theme === "mono") {
+        return { text: "#0f172a", highlightBg: "#f1f5f9", highlightStroke: "#0f172a" };
+      }
+
+      const clean = (label || "").trim().toLowerCase();
+      if (clean === "n") {
+        return { text: "#15803d", highlightBg: "#f0fdf4", highlightStroke: "#15803d" }; // Verd curs
+      }
+      if (clean === "a" || clean === "adj") {
+        return { text: "#991b1b", highlightBg: "#fef2f2", highlightStroke: "#991b1b" }; // Granat / vermell fosc curs
+      }
+      if (clean === "v") {
+        return { text: "#1d4ed8", highlightBg: "#eff6ff", highlightStroke: "#1d4ed8" }; // Blau curs
+      }
+      if (clean === "adv") {
+        return { text: "#6d28d9", highlightBg: "#f5f3ff", highlightStroke: "#6d28d9" }; // Morat
+      }
+      if (clean === "suf.dim") {
+        return { text: "#b45309", highlightBg: "#fffbeb", highlightStroke: "#b45309" }; // Taronja fosc
+      }
+      if (clean === "suf. flex." || clean === "suf.flex." || clean === "flex" || clean === "flex.") {
+        return { text: "#475569", highlightBg: "#f8fafc", highlightStroke: "#475569" }; // Gris pissarra
+      }
+      if (clean === "pref") {
+        return { text: "#0f766e", highlightBg: "#f0fdfa", highlightStroke: "#0f766e" }; // Blau petroli
+      }
+      return { text: "#0f172a", highlightBg: "#f1f5f9", highlightStroke: "#334155" };
+    }
+
+    function renderTreeSVG() {
+      const svg = document.getElementById("tree-svg");
+      svg.innerHTML = "";
+      if (!state.root) return;
+
+      const hSpace = Number(state.options.hSpace);
+      const vSpace = Number(state.options.vSpace);
+      const showLeafLines = Boolean(state.options.showLeafLines);
+      const fontFamily = "'Helvetica Neue', Arial, -apple-system, BlinkMacSystemFont, sans-serif";
+
+      const { maxDepth, maxX } = computeTreeLayout(state.root, hSpace, vSpace);
+
+      const padX = 72;
+      const padTop = 36;
+      const leafDrop = showLeafLines ? 44 : 30;
+      const padBottom = 38;
+
+      const svgWidth = Math.max(360, maxX + padX * 2);
+      const svgHeight = Math.max(210, padTop + maxDepth * vSpace + leafDrop + padBottom);
+      const zoom = state.options.zoom || 1;
+
+      svg.setAttribute("width", Math.round(svgWidth * zoom));
+      svg.setAttribute("height", Math.round(svgHeight * zoom));
+      svg.setAttribute("viewBox", `0 0 ${svgWidth} ${svgHeight}`);
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      const edgesGroup = document.createElementNS(SVG_NS, "g");
+      edgesGroup.setAttribute("class", "tree-edges");
+      svg.appendChild(edgesGroup);
+
+      const nodesGroup = document.createElementNS(SVG_NS, "g");
+      nodesGroup.setAttribute("class", "tree-nodes");
+      svg.appendChild(nodesGroup);
+
+      function drawSubtree(node) {
+        const cx = padX + node._x;
+        const cy = padTop + node._y;
+        const isLeaf = !node.children || node.children.length === 0;
+        const isSelected = node.id === state.selectedId;
+
+        // 1. Dibuixem les branques inclinades netes (estil diapositives UAB)
+        if (!isLeaf) {
+          node.children.forEach(child => {
+            const childX = padX + child._x;
+            const childY = padTop + child._y;
+            const line = document.createElementNS(SVG_NS, "line");
+            line.setAttribute("x1", cx);
+            line.setAttribute("y1", cy + 12);
+            line.setAttribute("x2", childX);
+            line.setAttribute("y2", childY - 16);
+            line.setAttribute("stroke", "#0f172a");
+            line.setAttribute("stroke-width", "1.9");
+            line.setAttribute("stroke-linecap", "round");
+            edgesGroup.appendChild(line);
+
+            drawSubtree(child);
+          });
+        }
+
+        // 2. Grup interactiu del node
+        const g = document.createElementNS(SVG_NS, "g");
+        g.setAttribute("class", "tree-node-group" + (isSelected ? " selected" : ""));
+        g.dataset.id = node.id;
+        g.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectNode(node.id);
+        });
+
+        const style = getSlideCategoryStyle(node.label);
+        const labelTextStr = node.label || "X";
+        const boxWidth = Math.max(36, labelTextStr.length * 9.5 + 14);
+        const boxHeight = 25;
+
+        // Fons subtil de selecció / clic (sense caixa pesada en repòs, estil diapositives)
+        const rect = document.createElementNS(SVG_NS, "rect");
+        rect.setAttribute("class", "node-hit-bg");
+        rect.setAttribute("x", cx - boxWidth / 2);
+        rect.setAttribute("y", cy - boxHeight / 2 - 2);
+        rect.setAttribute("width", boxWidth);
+        rect.setAttribute("height", boxHeight);
+        rect.setAttribute("rx", "5");
+        rect.setAttribute("fill", isSelected ? style.highlightBg : "transparent");
+        rect.setAttribute("stroke", isSelected ? style.highlightStroke : "transparent");
+        rect.setAttribute("stroke-width", isSelected ? "1.6" : "1");
+        if (isSelected) {
+          rect.setAttribute("stroke-dasharray", "3,2");
+        }
+        g.appendChild(rect);
+
+        const labelEl = document.createElementNS(SVG_NS, "text");
+        labelEl.setAttribute("x", cx);
+        labelEl.setAttribute("y", cy + 4);
+        labelEl.setAttribute("text-anchor", "middle");
+        labelEl.setAttribute("font-family", fontFamily);
+        labelEl.setAttribute("font-size", "17.5");
+        labelEl.setAttribute("font-weight", "700");
+        labelEl.setAttribute("fill", style.text);
+        labelEl.textContent = labelTextStr;
+        g.appendChild(labelEl);
+
+        // 3. Si és fulla terminal, mostrem el morfema sota la categoria
+        if (isLeaf) {
+          const leafY = cy + leafDrop;
+
+          if (showLeafLines) {
+            const stem = document.createElementNS(SVG_NS, "line");
+            stem.setAttribute("x1", cx);
+            stem.setAttribute("y1", cy + 11);
+            stem.setAttribute("x2", cx);
+            stem.setAttribute("y2", leafY - 15);
+            stem.setAttribute("stroke", "#475569");
+            stem.setAttribute("stroke-width", "1.4");
+            stem.setAttribute("stroke-dasharray", "3,3");
+            g.appendChild(stem);
+          }
+
+          const leafHit = document.createElementNS(SVG_NS, "rect");
+          const morphStr = node.text || "Ø";
+          const morphWidth = Math.max(40, morphStr.length * 9.5 + 12);
+          leafHit.setAttribute("x", cx - morphWidth / 2);
+          leafHit.setAttribute("y", leafY - 15);
+          leafHit.setAttribute("width", morphWidth);
+          leafHit.setAttribute("height", 23);
+          leafHit.setAttribute("rx", "4");
+          leafHit.setAttribute("fill", isSelected ? "#f8fafc" : "transparent");
+          g.appendChild(leafHit);
+
+          const morphEl = document.createElementNS(SVG_NS, "text");
+          morphEl.setAttribute("x", cx);
+          morphEl.setAttribute("y", leafY + 2);
+          morphEl.setAttribute("text-anchor", "middle");
+          morphEl.setAttribute("font-family", fontFamily);
+          morphEl.setAttribute("font-size", "17");
+          morphEl.setAttribute("font-weight", "400");
+          morphEl.setAttribute("fill", "#0f172a");
+          morphEl.textContent = morphStr;
+          g.appendChild(morphEl);
+        }
+
+        nodesGroup.appendChild(g);
+      }
+
+      drawSubtree(state.root);
+
+      const leaves = getLeafWords(state.root).filter(t => t !== "Ø");
+      document.getElementById("word-preview").innerHTML =
+        `Seqüència terminal: <strong>${leaves.join(" + ") || "Ø"}</strong>`;
+    }
+
+    /* ==========================================================================
+       5. CERCA I MANIPULACIÓ DE NODES (ESTRUCTURA ESTRICTAMENT BINÀRIA)
+       ========================================================================== */
+    function findNodeAndParent(current, targetId, parent = null, index = -1) {
+      if (!current) return null;
+      if (current.id === targetId) return { node: current, parent, index };
+      if (current.children) {
+        for (let i = 0; i < current.children.length; i++) {
+          const found = findNodeAndParent(current.children[i], targetId, current, i);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+
+    function selectNode(id) {
+      state.selectedId = id;
+      renderTreeSVG();
+      updateInspectorPanel();
+    }
+
+    function updateInspectorPanel() {
+      const info = findNodeAndParent(state.root, state.selectedId);
+      if (!info && state.root) {
+        state.selectedId = state.root.id;
+        return updateInspectorPanel();
+      }
+      if (!info) return;
+
+      const { node, parent } = info;
+      const isLeaf = !node.children || node.children.length === 0;
+
+      const typeBadge = document.getElementById("node-type-badge");
+      typeBadge.textContent = isLeaf ? "Fulla terminal" : `Node intern (${node.children.length} fills)`;
+      typeBadge.className = "badge " + (isLeaf ? "badge-pref" : "badge-n");
+
+      document.getElementById("node-summary").innerHTML =
+        `Etiqueta: <strong>${escapeHtml(node.label)}</strong>` +
+        (isLeaf ? ` &rarr; <em>${escapeHtml(node.text)}</em>` : "");
+
+      document.getElementById("node-depth-info").textContent =
+        parent ? `Fill de [${parent.label}]` : "Node arrel";
+
+      // Botons ràpids de categories lèxiques i afixos
+      document.querySelectorAll("#cat-pills-grid .cat-btn, #affix-pills-grid .cat-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.cat === node.label);
+      });
+
+      document.getElementById("edit-node-label").value = node.label;
+
+      const leafSection = document.getElementById("leaf-text-section");
+      if (isLeaf) {
+        leafSection.style.display = "block";
+        document.getElementById("edit-leaf-text").value = node.text;
+      } else {
+        leafSection.style.display = "none";
+      }
+
+      document.getElementById("btn-split-node").disabled = !isLeaf;
+      document.getElementById("btn-collapse-node").disabled = isLeaf;
+      document.getElementById("btn-delete-node").disabled = !parent;
+    }
+
+    function setSelectedNodeLabel(newLabel) {
+      const info = findNodeAndParent(state.root, state.selectedId);
+      if (!info) return;
+      const trimmed = newLabel.trim();
+      if (!trimmed) return;
+      pushHistory();
+      info.node.label = trimmed;
+      syncAllUI();
+    }
+
+    function setSelectedLeafText(newText) {
+      const info = findNodeAndParent(state.root, state.selectedId);
+      if (!info || (info.node.children && info.node.children.length > 0)) return;
+      info.node.text = newText || "Ø";
+      syncAllUI();
+    }
+
+    // Bifurcar fulla en 2 fills binaris (construcció de dalt a baix)
+    function splitSelectedLeaf() {
+      const info = findNodeAndParent(state.root, state.selectedId);
+      if (!info || info.node.children.length > 0) return;
+
+      pushHistory();
+      const origText = info.node.text || "base";
+      const mid = Math.max(1, Math.floor(origText.length / 2));
+      const leftPart = origText.length > 1 ? origText.slice(0, mid) : origText;
+      const rightPart = origText.length > 1 ? origText.slice(mid) : "afix";
+
+      const parentCat = ["N", "V", "A", "Adv"].includes(info.node.label) ? info.node.label : "N";
+
+      const leftChild = {
+        id: generateId(),
+        label: parentCat,
+        text: leftPart,
+        children: []
+      };
+      const rightChild = {
+        id: generateId(),
+        label: parentCat,
+        text: rightPart,
+        children: []
+      };
+
+      info.node.text = "";
+      info.node.children = [leftChild, rightChild];
+      state.selectedId = leftChild.id;
+      syncAllUI();
+      showToast("Fulla bifurcada en dos constituents binaris.");
+    }
+
+    /**
+     * Embolcalla el node seleccionat (construcció binària de baix a dalt):
+     * - derCategory ('N', 'V', 'A', 'Adv'): crea [Base + [suf]derCategory]derCategory
+     * - 'suf.dim': crea [Base + [et]suf.dim]BaseCategory
+     * - 'suf. flex.': crea [Radical + [s]suf. flex.]BaseCategory
+     * - 'pref': crea [[des]pref + Base]BaseCategory
+     */
+    function wrapSelectedNode(mode, derCategory = null) {
+      const info = findNodeAndParent(state.root, state.selectedId);
+      if (!info) return;
+
+      pushHistory();
+      const target = info.node;
+      const baseCategory = target.label || "N";
+
+      let affixNode;
+      let childrenOrder;
+      let resultingCategory = baseCategory;
+
+      if (mode === "der" && derCategory) {
+        const defaultMorphs = { N: "er", V: "itz-a", A: "al", Adv: "ment" };
+        affixNode = {
+          id: generateId(),
+          label: derCategory,
+          text: defaultMorphs[derCategory] || "suf",
+          children: []
+        };
+        childrenOrder = [target, affixNode];
+        resultingCategory = derCategory; // El sufix derivatiu determina la categoria del mot
+      } else if (mode === "suf.dim") {
+        affixNode = {
+          id: generateId(),
+          label: "suf.dim",
+          text: "et",
+          children: []
+        };
+        childrenOrder = [target, affixNode];
+        resultingCategory = baseCategory; // Els diminutius preserven categoria
+      } else if (mode === "suf. flex." || mode === "flex") {
+        affixNode = {
+          id: generateId(),
+          label: "suf. flex.",
+          text: "s",
+          children: []
+        };
+        childrenOrder = [target, affixNode];
+        resultingCategory = baseCategory; // La flexió preserva categoria
+      } else if (mode === "pref") {
+        affixNode = {
+          id: generateId(),
+          label: "pref",
+          text: "des",
+          children: []
+        };
+        childrenOrder = [affixNode, target];
+        resultingCategory = baseCategory; // Els prefixos preserven categoria
+      }
+
+      const wrapperNode = {
+        id: generateId(),
+        label: resultingCategory,
+        text: "",
+        children: childrenOrder
+      };
+
+      if (!info.parent) {
+        state.root = wrapperNode;
+      } else {
+        info.parent.children[info.index] = wrapperNode;
+      }
+
+      state.selectedId = affixNode.id;
+      syncAllUI();
+      showToast(`Constituent binari [${resultingCategory}] creat.`);
+    }
+
+    function collapseSelectedNode() {
+      const info = findNodeAndParent(state.root, state.selectedId);
+      if (!info || info.node.children.length === 0) return;
+
+      pushHistory();
+      const combined = getLeafWords(info.node).filter(w => w !== "Ø").join("") || "mot";
+      info.node.children = [];
+      info.node.text = combined;
+      syncAllUI();
+      showToast("Subarbre col·lapsat en una fulla terminal.");
+    }
+
+    function deleteSelectedNode() {
+      const info = findNodeAndParent(state.root, state.selectedId);
+      if (!info || !info.parent) return;
+
+      pushHistory();
+      const parent = info.parent;
+      parent.children.splice(info.index, 1);
+
+      // Si quedava un sol germà, promovem el germà al lloc del pare per evitar branques unàries
+      if (parent.children.length === 1) {
+        const survivor = parent.children[0];
+        const grandInfo = findNodeAndParent(state.root, parent.id);
+        if (!grandInfo.parent) {
+          state.root = survivor;
+        } else {
+          grandInfo.parent.children[grandInfo.index] = survivor;
+        }
+        state.selectedId = survivor.id;
+      } else if (parent.children.length === 0) {
+        parent.text = "morf";
+        state.selectedId = parent.id;
+      } else {
+        state.selectedId = parent.id;
+      }
+
+      syncAllUI();
+      showToast("Branca eliminada mantenint l'estructura binària.");
+    }
+
+    /* ==========================================================================
+       6. COMPROVADOR PEDAGÒGIC DE CRITERIS MORFOLÒGICS (CONVENCIONS DEL CURS)
+       ========================================================================== */
+    function evaluateMorphologicalRules(root) {
+      if (!root) return [];
+      const diagnostics = [];
+
+      const LEXICAL_CATS = ["N", "V", "A", "Adv", "Loc"];
+      const isInflectionalLabel = (lbl) => {
+        const normalized = lbl.toLowerCase().replace(/\s+/g, "");
+        return normalized === "suf.flex." || normalized === "suf.flex" || normalized === "flex" || normalized === "flex.";
+      };
+
+      let nonBinaryNodes = [];
+      let genericSufErrors = [];
+      let derivHeadErrors = [];
+      let hasPrefix = false;
+      let prefixErrors = [];
+      let hasDim = false;
+      let dimErrors = [];
+      let hasFlex = false;
+      let flexErrors = [];
+      let flexInsideDerivation = false;
+      let hasZeroDeriv = false;
+
+      function inspect(node, insideDerivation = false) {
+        const children = node.children || [];
+        const nodeLabel = (node.label || "").trim();
+        const nodeLabelLower = nodeLabel.toLowerCase();
+
+        // Comprovem etiquetes no permeses en sufixos derivatius (ex. 'suf' o 'der.')
+        if (nodeLabelLower === "suf" || nodeLabelLower === "suf." || nodeLabelLower === "der" || nodeLabelLower === "der.") {
+          genericSufErrors.push(`«${node.text || nodeLabel}» porta l'etiqueta [${nodeLabel}]. Els sufixos derivatius no diminutius s'han d'etiquetar directament amb la seva categoria lèxica (N, V, A o Adv).`);
+        }
+
+        if (children.length === 0) {
+          if (node.text === "Ø") hasZeroDeriv = true;
+          return;
+        }
+
+        // 1. Verificació estricta de ramificació binària (mai ternària ni unària)
+        if (children.length !== 2) {
+          nonBinaryNodes.push(`[${nodeLabel}] (${children.length} branques)`);
+        }
+
+        const left = children[0];
+        const right = children[children.length - 1];
+        const leftLabel = (left.label || "").trim();
+        const rightLabel = (right.label || "").trim();
+        const leftLower = leftLabel.toLowerCase();
+        const rightLower = rightLabel.toLowerCase();
+
+        if (children.length === 2) {
+          // 2. Prefixació: [[morf]pref + [Base]X]X
+          if (leftLower === "pref") {
+            hasPrefix = true;
+            if (nodeLabel !== rightLabel) {
+              prefixErrors.push(`El prefix «${left.text}» s'adjunta a [${rightLabel}], però el node mare és [${nodeLabel}]. Els prefixos no canvien la categoria de la base.`);
+            }
+          }
+
+          // 3. Sufixació diminutiva: [[Base]X + [morf]suf.dim]X
+          if (rightLower === "suf.dim") {
+            hasDim = true;
+            if (nodeLabel !== leftLabel) {
+              dimErrors.push(`El diminutiu «${right.text}» s'adjunta a [${leftLabel}], però el node mare és [${nodeLabel}]. Els sufixos diminutius (suf.dim) preserven la categoria.`);
+            }
+          }
+
+          // 4. Sufixació flexiva: [[Radical]X + [morf]suf. flex.]X (sempre externa)
+          if (isInflectionalLabel(rightLabel)) {
+            hasFlex = true;
+            if (nodeLabel !== leftLabel) {
+              flexErrors.push(`El sufix flexiu «${right.text}» s'adjunta a [${leftLabel}], però el node mare és [${nodeLabel}]. La flexió mai no canvia la categoria.`);
+            }
+            if (insideDerivation) {
+              flexInsideDerivation = true;
+            }
+          }
+
+          // 5. Sufixació derivativa no diminutiva (nucli categorial a la dreta: [[Base]Y + [suf]X]X)
+          const rightIsTerminalDerSuffix =
+            (!right.children || right.children.length === 0) &&
+            LEXICAL_CATS.includes(rightLabel) &&
+            leftLower !== "pref";
+
+          if (rightIsTerminalDerSuffix && nodeLabel !== rightLabel) {
+            derivHeadErrors.push(`El constituent dret [${rightLabel}] («${right.text}») és el nucli de la construcció, però el node mare té etiqueta [${nodeLabel}] en lloc de [${rightLabel}].`);
+          }
+        }
+
+        const isCurrentDerivational =
+          leftLower === "pref" ||
+          rightLower === "suf.dim" ||
+          ((!right.children || right.children.length === 0) && LEXICAL_CATS.includes(rightLabel) && leftLower !== "pref");
+
+        children.forEach(ch => inspect(ch, insideDerivation || isCurrentDerivational));
+      }
+
+      inspect(root, false);
+
+      // 1. Ramificació binària
+      if (nonBinaryNodes.length === 0) {
+        diagnostics.push({
+          status: "ok",
+          title: "Ramificació estrictament binària",
+          desc: "Tots els constituents de l'arbre tenen exactament dues branques (cap estructura ternària)."
+        });
+      } else {
+        diagnostics.push({
+          status: "warn",
+          title: "Error de ramificació (no binària)",
+          desc: `S'han detectat nodes amb un nombre de fills diferent de 2: ${nonBinaryNodes.join(", ")}. Recorda que fins i tot els diminutius amb flexió s'analitzen binàriament: [[[german]N [et]suf.dim]N [a]flex]N.`
+        });
+      }
+
+      // 2. Etiquetatge dels sufixos derivatius
+      if (genericSufErrors.length > 0) {
+        diagnostics.push({
+          status: "warn",
+          title: "Etiqueta genèrica en sufix derivatiu",
+          desc: genericSufErrors[0]
+        });
+      } else if (derivHeadErrors.length > 0) {
+        diagnostics.push({
+          status: "warn",
+          title: "Nucli categorial del mot derivat",
+          desc: derivHeadErrors[0]
+        });
+      } else {
+        diagnostics.push({
+          status: "ok",
+          title: "Etiquetatge categorial correcte",
+          desc: "Els sufixos derivatius no diminutius s'etiqueten amb la seva categoria lèxica (N, V, A, Adv) i determinen la categoria del constituent."
+        });
+      }
+
+      // 3. Diminutius (suf.dim)
+      if (hasDim) {
+        diagnostics.push(dimErrors.length > 0
+          ? { status: "warn", title: "Categoria en sufix diminutiu", desc: dimErrors[0] }
+          : { status: "ok", title: "Sufix diminutiu binari (suf.dim)", desc: "El sufix diminutiu s'adjunta binàriament a la dreta i preserva la categoria de la base." }
+        );
+      }
+
+      // 4. Prefixos (pref)
+      if (hasPrefix) {
+        diagnostics.push(prefixErrors.length > 0
+          ? { status: "warn", title: "Preservació categorial en prefixació", desc: prefixErrors[0] }
+          : { status: "ok", title: "Prefix derivatiu (pref)", desc: "El prefix s'adjunta a l'esquerra i preserva la categoria de la base ([pref + X] → X)." }
+        );
+      }
+
+      // 5. Flexió (suf. flex.)
+      if (hasFlex) {
+        if (flexErrors.length > 0) {
+          diagnostics.push({ status: "warn", title: "Categoria en flexió", desc: flexErrors[0] });
+        } else if (flexInsideDerivation) {
+          diagnostics.push({ status: "warn", title: "Posició de la flexió", desc: "S'ha detectat un morf flexiu dins d'un procés derivatiu. La flexió ha d'anar sempre a la capa més externa." });
+        } else {
+          diagnostics.push({ status: "ok", title: "Flexió externa (suf. flex.)", desc: "El morfema flexiu ocupa la posició més externa i preserva la categoria del radical." });
+        }
+      }
+
+      // 6. Derivació zero
+      if (hasZeroDeriv) {
+        diagnostics.push({
+          status: "ok",
+          title: "Derivació zero (Ø)",
+          desc: `El morfema zero porta la categoria lèxica resultant ([Ø]${root.label}) sense afix fònic.`
+        });
+      }
+
+      return diagnostics;
+    }
+
+    function renderDiagnostics() {
+      const container = document.getElementById("diagnostics-list");
+      const items = evaluateMorphologicalRules(state.root);
+      container.innerHTML = items.map(item => `
+        <div class="diag-item ${item.status}">
+          <span class="diag-icon">${item.status === "ok" ? "✓" : "!"}</span>
+          <div>
+            <strong>${escapeHtml(item.title)}:</strong> ${escapeHtml(item.desc)}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    /* ==========================================================================
+       7. EXPORTACIÓ (PNG, SVG, CLAUDÀTORS I LATEX FOREST)
+       ========================================================================== */
+    function treeToForestLaTeX(root) {
+      function formatLabel(lbl) {
+        return lbl
+          .replace(/Ø/g, "$\\emptyset$")
+          .replace(/_/g, "\\_");
+      }
+      function formatLeaf(txt) {
+        if (txt === "Ø") return "$\\emptyset$";
+        return txt.replace(/_/g, "\\_");
+      }
+
+      function serialize(node, indent = "  ") {
+        const lbl = formatLabel(node.label || "X");
+        if (!node.children || node.children.length === 0) {
+          const leaf = formatLeaf(node.text || "");
+          return `${indent}[${lbl} [${leaf}, tier=word, no edge]]`;
+        }
+        const childrenStr = node.children.map(ch => serialize(ch, indent + "  ")).join("\n");
+        return `${indent}[${lbl}\n${childrenStr}\n${indent}]`;
+      }
+
+      return [
+        "\\begin{forest}",
+        "  for tree={",
+        "    parent anchor=south,",
+        "    child anchor=north,",
+        "    align=center,",
+        "    s sep=14pt,",
+        "    l sep=16pt",
+        "  }",
+        serialize(root, "  "),
+        "\\end{forest}"
+      ].join("\n");
+    }
+
+    function getCleanSVGString() {
+      const origSvg = document.getElementById("tree-svg");
+      const clone = origSvg.cloneNode(true);
+      clone.querySelectorAll(".tree-node-group").forEach(g => {
+        g.classList.remove("selected");
+        const bg = g.querySelector(".node-hit-bg");
+        if (bg) {
+          bg.setAttribute("fill", "transparent");
+          bg.setAttribute("stroke", "transparent");
+        }
+      });
+      return new XMLSerializer().serializeToString(clone);
+    }
+
+    function downloadSVG() {
+      const svgString = getCleanSVGString();
+      const blob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const word = getLeafWords(state.root).filter(w => w !== "Ø").join("") || "arbre_morfologic";
+      triggerDownload(url, `arbre_${word}.svg`);
+      URL.revokeObjectURL(url);
+      showToast("Fitxer SVG descarregat.");
+    }
+
+    function downloadPNG() {
+      const origSvg = document.getElementById("tree-svg");
+      const width = Number(origSvg.getAttribute("width")) || 600;
+      const height = Number(origSvg.getAttribute("height")) || 350;
+      const scale = 3;
+
+      const svgString = getCleanSVGString();
+      const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(svgBlob);
+
+      const img = new Image();
+      img.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = width * scale;
+        canvas.height = height * scale;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        URL.revokeObjectURL(url);
+        const pngUrl = canvas.toDataURL("image/png");
+        const word = getLeafWords(state.root).filter(w => w !== "Ø").join("") || "arbre_morfologic";
+        triggerDownload(pngUrl, `arbre_${word}.png`);
+        showToast("Imatge PNG d'alta resolució descarregada.");
+      };
+      img.src = url;
+    }
+
+    function triggerDownload(href, filename) {
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      temp.style.position = "fixed";
+      temp.style.opacity = "0";
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (err) {
+        showToast("No s'ha pogut copiar automàticament.");
+      } finally {
+        document.body.removeChild(temp);
+      }
+    }
+
+    /* ==========================================================================
+       8. SINCRONITZACIÓ GLOBAL I RENDERITZACIÓ DE L'INTERFÍCIE
+       ========================================================================== */
+    function syncAllUI(fromUndoRedo = false) {
+      if (!state.root) return;
+      const brackets = treeToBrackets(state.root);
+      state.activeBrackets = brackets;
+
+      const bracketInput = document.getElementById("bracket-input");
+      bracketInput.value = brackets;
+      bracketInput.classList.remove("has-error");
+
+      const status = document.getElementById("bracket-status");
+      status.className = "helper-hint";
+      status.innerHTML =
+        'Convencions del curs: sufixos derivatius amb categoria lèxica (<code>[[net]A [edat]N]N</code>), diminutius binaris (<code>[[[german]N [et]suf.dim]N [a]suf. flex.]N</code>) i flexió externa (<code>suf. flex.</code>).';
+
+      renderTreeSVG();
+      updateInspectorPanel();
+      renderDiagnostics();
+      highlightActiveExample();
+      if (!fromUndoRedo) {
+        updateUndoRedoButtons();
+      }
+    }
+
+    function loadBracketsExpression(expr, recordHistory = true, updateResetPoint = false) {
+      try {
+        const parsed = parseBracketNotation(expr);
+        if (recordHistory && state.root) pushHistory();
+        state.root = parsed;
+        state.selectedId = parsed.id;
+        if (updateResetPoint) {
+          state.lastLoadedBrackets = treeToBrackets(parsed);
+        }
+        syncAllUI(false);
+      } catch (err) {
+        const input = document.getElementById("bracket-input");
+        input.classList.add("has-error");
+        const status = document.getElementById("bracket-status");
+        status.className = "error-msg";
+        status.textContent = "Error de sintaxi: " + err.message;
+      }
+    }
+
+    function renderExamplesUI() {
+      const container = document.getElementById("examples-grid");
+
+      container.innerHTML = COURSE_EXAMPLES.map(item => `
+        <button
+          type="button"
+          class="example-chip ${item.brackets === state.activeBrackets ? "active" : ""}"
+          data-brackets="${escapeHtml(item.brackets)}"
+          title="${escapeHtml(item.brackets)}"
+        >
+          <div class="example-chip-top">
+            <span class="example-word">${escapeHtml(item.word)}</span>
+            <span class="example-brackets-mini">${escapeHtml(item.brackets)}</span>
+          </div>
+          <span class="example-tag">${escapeHtml(item.tag)}</span>
+        </button>
+      `).join("");
+
+      container.querySelectorAll(".example-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          loadBracketsExpression(chip.dataset.brackets, true, true);
+        });
+      });
+    }
+
+    function highlightActiveExample() {
+      document.querySelectorAll(".example-chip").forEach(chip => {
+        chip.classList.toggle("active", chip.dataset.brackets === state.activeBrackets);
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* ==========================================================================
+       9. INICIALITZACIÓ D'ESDEVENIMENTS
+       ========================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      renderExamplesUI();
+      // Carrega inicialment "germaneta" perquè es vegi directament l'estructura binària del diminutiu
+      loadBracketsExpression(INITIAL_EXAMPLE_BRACKETS, false, true);
+
+      const toggleExamplesBtn = document.getElementById("btn-toggle-examples");
+      toggleExamplesBtn.addEventListener("click", () => {
+        state.examplesVisible = !state.examplesVisible;
+        document.getElementById("examples-grid").classList.toggle("is-hidden", !state.examplesVisible);
+        document.getElementById("examples-header-row").classList.toggle("is-collapsed", !state.examplesVisible);
+        toggleExamplesBtn.textContent = state.examplesVisible ? "Oculta exemples" : "Mostra exemples";
+        toggleExamplesBtn.setAttribute("aria-expanded", state.examplesVisible ? "true" : "false");
+      });
+
+      const bracketInput = document.getElementById("bracket-input");
+      document.getElementById("btn-parse-brackets").addEventListener("click", () => {
+        loadBracketsExpression(bracketInput.value, true, false);
+      });
+
+      bracketInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          loadBracketsExpression(bracketInput.value, true, false);
+        }
+      });
+
+      bracketInput.addEventListener("input", () => {
+        const val = bracketInput.value.trim();
+        const openCount = (val.match(/\[/g) || []).length;
+        const closeCount = (val.match(/\]/g) || []).length;
+        if (openCount > 0 && openCount === closeCount) {
+          try {
+            const parsed = parseBracketNotation(val);
+            state.root = parsed;
+            state.selectedId = parsed.id;
+            bracketInput.classList.remove("has-error");
+            document.getElementById("bracket-status").className = "helper-hint";
+            document.getElementById("bracket-status").innerHTML =
+              'Sintaxi vàlida &middot; Arbre sincronitzat automàticament.';
+            renderTreeSVG();
+            updateInspectorPanel();
+            renderDiagnostics();
+            state.activeBrackets = treeToBrackets(state.root);
+            highlightActiveExample();
+          } catch (_) {
+            // Esperem que l'usuari acabi d'escriure
+          }
+        }
+      });
+
+      document.getElementById("btn-insert-null").addEventListener("click", () => {
+        const start = bracketInput.selectionStart || bracketInput.value.length;
+        const end = bracketInput.selectionEnd || bracketInput.value.length;
+        const val = bracketInput.value;
+        bracketInput.value = val.slice(0, start) + "Ø" + val.slice(end);
+        bracketInput.focus();
+        bracketInput.setSelectionRange(start + 1, start + 1);
+      });
+
+      document.getElementById("btn-new-tree").addEventListener("click", () => {
+        loadBracketsExpression("[[base]A [afix]N]N", true, true);
+        showToast("S'ha creat una plantilla base binària.");
+      });
+
+      // Inspector: botons de categories lèxiques i afixos funcionals
+      document.querySelectorAll("#cat-pills-grid .cat-btn, #affix-pills-grid .cat-btn").forEach(btn => {
+        btn.addEventListener("click", () => setSelectedNodeLabel(btn.dataset.cat));
+      });
+
+      document.getElementById("edit-node-label").addEventListener("change", (e) => {
+        setSelectedNodeLabel(e.target.value);
+      });
+
+      const leafInput = document.getElementById("edit-leaf-text");
+      leafInput.addEventListener("focus", () => pushHistory());
+      leafInput.addEventListener("input", (e) => {
+        setSelectedLeafText(e.target.value);
+      });
+
+      document.getElementById("btn-set-null").addEventListener("click", () => {
+        pushHistory();
+        setSelectedLeafText("Ø");
+      });
+
+      // Operacions estructurals binàries (Inspector)
+      document.getElementById("btn-split-node").addEventListener("click", splitSelectedLeaf);
+      document.getElementById("btn-collapse-node").addEventListener("click", collapseSelectedNode);
+      document.getElementById("btn-delete-node").addEventListener("click", deleteSelectedNode);
+
+      // Construcció ràpida de baix a dalt (Barra lateral esquerra)
+      document.querySelectorAll("[data-wrap-der]").forEach(btn => {
+        btn.addEventListener("click", () => wrapSelectedNode("der", btn.dataset.wrapDer));
+      });
+      document.getElementById("btn-wrap-dim").addEventListener("click", () => wrapSelectedNode("suf.dim"));
+      document.getElementById("btn-wrap-flex").addEventListener("click", () => wrapSelectedNode("suf. flex."));
+      document.getElementById("btn-wrap-prefix").addEventListener("click", () => wrapSelectedNode("pref"));
+
+      // Desfés / Refés / Reinicia
+      document.getElementById("btn-undo").addEventListener("click", undo);
+      document.getElementById("btn-redo").addEventListener("click", redo);
+      document.getElementById("btn-reset-tree").addEventListener("click", () => {
+        loadBracketsExpression(state.lastLoadedBrackets, true, false);
+        showToast("Arbre reiniciat a l'exemple carregat.");
+      });
+
+      // Controls de zoom
+      document.getElementById("btn-zoom-in").addEventListener("click", () => {
+        state.options.zoom = Math.min(2, Number((state.options.zoom + 0.15).toFixed(2)));
+        document.getElementById("btn-zoom-reset").textContent = Math.round(state.options.zoom * 100) + "%";
+        renderTreeSVG();
+      });
+      document.getElementById("btn-zoom-out").addEventListener("click", () => {
+        state.options.zoom = Math.max(0.55, Number((state.options.zoom - 0.15).toFixed(2)));
+        document.getElementById("btn-zoom-reset").textContent = Math.round(state.options.zoom * 100) + "%";
+        renderTreeSVG();
+      });
+      document.getElementById("btn-zoom-reset").addEventListener("click", () => {
+        state.options.zoom = 1;
+        document.getElementById("btn-zoom-reset").textContent = "100%";
+        renderTreeSVG();
+      });
+
+      // Opcions visuals del diagrama
+      document.getElementById("opt-theme").addEventListener("change", (e) => {
+        state.options.theme = e.target.value;
+        renderTreeSVG();
+      });
+
+      document.getElementById("opt-leaf-lines").addEventListener("change", (e) => {
+        state.options.showLeafLines = e.target.checked;
+        renderTreeSVG();
+      });
+
+      document.getElementById("opt-hspace").addEventListener("input", (e) => {
+        state.options.hSpace = e.target.value;
+        renderTreeSVG();
+      });
+
+      document.getElementById("opt-vspace").addEventListener("input", (e) => {
+        state.options.vSpace = e.target.value;
+        renderTreeSVG();
+      });
+
+      // Exportació
+      document.getElementById("btn-copy-brackets").addEventListener("click", () => {
+        copyTextToClipboard(treeToBrackets(state.root), "Notació de claudàtors copiada al porta-retalls.");
+      });
+
+      document.getElementById("btn-export-svg").addEventListener("click", downloadSVG);
+      document.getElementById("btn-export-png").addEventListener("click", downloadPNG);
+
+      // Modal LaTeX
+      const modal = document.getElementById("latex-modal");
+      document.getElementById("btn-show-latex").addEventListener("click", () => {
+        document.getElementById("latex-code-area").value = treeToForestLaTeX(state.root);
+        modal.classList.add("open");
+      });
+
+      const closeModal = () => modal.classList.remove("open");
+      document.getElementById("btn-close-latex").addEventListener("click", closeModal);
+      document.getElementById("btn-close-latex-2").addEventListener("click", closeModal);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      document.getElementById("btn-copy-latex-confirm").addEventListener("click", () => {
+        copyTextToClipboard(document.getElementById("latex-code-area").value, "Codi LaTeX (forest) copiat al porta-retalls.");
+        closeModal();
+      });
+    });
+  </script>
+</body>
+</html>
